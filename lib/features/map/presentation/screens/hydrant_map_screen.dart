@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../models/hydrant.dart';
@@ -24,6 +25,32 @@ class HydrantMapScreen extends StatelessWidget {
 
           final hydrants = snapshot.data ?? const <Hydrant>[];
 
+          final markers = hydrants.map((hydrant) {
+            return Marker(
+              point: LatLng(hydrant.latitude, hydrant.longitude),
+              width: 52,
+              height: 52,
+              child: GestureDetector(
+                onTap: () => _showHydrantSheet(context, hydrant),
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _statusColor(hydrant.status),
+                    border: Border.all(color: Colors.white, width: 3),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 6),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.local_fire_department,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+              ),
+            );
+          }).toList();
+
           return Stack(
             children: [
               FlutterMap(
@@ -33,29 +60,38 @@ class HydrantMapScreen extends StatelessWidget {
                 ),
                 children: [
                   TileLayer(
-                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.linhxuan.smartmap',
                   ),
-                  MarkerLayer(
-                    markers: hydrants.map((hydrant) {
-                      return Marker(
-                        point: LatLng(hydrant.latitude, hydrant.longitude),
-                        width: 44,
-                        height: 44,
-                        child: GestureDetector(
-                          onTap: () => _showHydrantSheet(context, hydrant),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _statusColor(hydrant.status),
-                              border: Border.all(color: Colors.white, width: 3),
-                              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
-                            ),
-                            child: const Icon(Icons.water_drop, color: Colors.white, size: 23),
+                  MarkerClusterLayerWidget(
+                    options: MarkerClusterLayerOptions(
+                      maxClusterRadius: 45,
+                      size: const Size(52, 52),
+                      markers: markers,
+                      builder: (context, clusterMarkers) {
+                        return Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF1976D2),
+                            border: Border.all(color: Colors.white, width: 3),
+                            boxShadow: const [
+                              BoxShadow(color: Colors.black26, blurRadius: 6),
+                            ],
                           ),
-                        ),
-                      );
-                    }).toList(),
+                          child: Center(
+                            child: Text(
+                              clusterMarkers.length.toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -65,7 +101,10 @@ class HydrantMapScreen extends StatelessWidget {
                 top: 12,
                 child: Card(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     child: Row(
                       children: [
                         const Icon(Icons.map, color: Color(0xFF1976D2)),
@@ -103,16 +142,28 @@ class HydrantMapScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     backgroundColor: _statusColor(hydrant.status).withAlpha(25),
-                    child: Icon(Icons.water_drop, color: _statusColor(hydrant.status)),
+                    child: Icon(
+                      Icons.local_fire_department,
+                      color: _statusColor(hydrant.status),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(hydrant.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(
+                          hydrant.name,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text(hydrant.address, style: const TextStyle(color: Colors.black54)),
+                        Text(
+                          hydrant.address,
+                          style: const TextStyle(color: Colors.black54),
+                        ),
                       ],
                     ),
                   ),
@@ -130,7 +181,12 @@ class HydrantMapScreen extends StatelessWidget {
                   label: const Text('Xem chi tiết'),
                   onPressed: () {
                     Navigator.pop(context);
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => HydrantDetailScreen(hydrant: hydrant)));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => HydrantDetailScreen(hydrant: hydrant),
+                      ),
+                    );
                   },
                 ),
               ),
