@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../models/hydrant.dart';
 import '../../../../services/hydrant_repository.dart';
 import '../../../hydrant/presentation/screens/hydrant_detail_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HydrantMapScreen extends StatelessWidget {
   const HydrantMapScreen({super.key});
@@ -174,27 +175,45 @@ class HydrantMapScreen extends StatelessWidget {
               Text('Khu phố: ${hydrant.quarter}'),
               Text('Tọa độ: ${hydrant.coordinateText}'),
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.info_outline),
-                  label: const Text('Xem chi tiết'),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => HydrantDetailScreen(hydrant: hydrant),
-                      ),
-                    );
-                  },
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.directions),
+                      label: const Text('Chỉ đường'),
+                      onPressed: () => _openDirections(hydrant),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.info_outline),
+                      label: const Text('Chi tiết'),
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                HydrantDetailScreen(hydrant: hydrant),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         );
       },
     );
+  }
+
+  Future<void> _openDirections(Hydrant hydrant) async {
+    final uri = Uri.parse(hydrant.directionsUrl);
+
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Color _statusColor(String status) {
