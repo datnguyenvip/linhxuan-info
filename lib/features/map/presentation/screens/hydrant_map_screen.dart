@@ -1,17 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../models/hydrant.dart';
 import '../../../../services/hydrant_repository.dart';
 import '../../../hydrant/presentation/screens/hydrant_detail_screen.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-class HydrantMapScreen extends StatelessWidget {
+class HydrantMapScreen extends StatefulWidget {
   const HydrantMapScreen({super.key});
 
+  @override
+  State<HydrantMapScreen> createState() => _HydrantMapScreenState();
+}
+
+class _HydrantMapScreenState extends State<HydrantMapScreen> {
+  final MapController _mapController = MapController();
+
   static const LatLng _linhXuanCenter = LatLng(10.8725, 106.7680);
+
+  Future<void> _goToMyLocation() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
+    if (!serviceEnabled) {
+      _showMessage('Bạn cần bật định vị trên thiết bị.');
+      return;
+    }
+
+    var permission = await Geolocator.checkPermission();
+
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      _showMessage('Bạn chưa cấp quyền truy cập vị trí.');
+      return;
+    }
+
+    final position = await Geolocator.getCurrentPosition();
+
+    _mapController.move(LatLng(position.latitude, position.longitude), 17);
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +96,7 @@ class HydrantMapScreen extends StatelessWidget {
           return Stack(
             children: [
               FlutterMap(
+                mapController: _mapController,
                 options: const MapOptions(
                   initialCenter: _linhXuanCenter,
                   initialZoom: 14.2,
@@ -119,6 +161,15 @@ class HydrantMapScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
+              ),
+              Positioned(
+                right: 16,
+                bottom: 24,
+                child: FloatingActionButton(
+                  heroTag: 'my_location',
+                  onPressed: _goToMyLocation,
+                  child: const Icon(Icons.my_location),
                 ),
               ),
             ],
@@ -212,7 +263,6 @@ class HydrantMapScreen extends StatelessWidget {
 
   Future<void> _openDirections(Hydrant hydrant) async {
     final uri = Uri.parse(hydrant.directionsUrl);
-
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 

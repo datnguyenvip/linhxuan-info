@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../features/splash/presentation/screens/splash_screen.dart';
 import '../features/home/presentation/screens/dashboard_screen.dart';
 
 class LinhXuanApp extends StatelessWidget {
@@ -20,7 +20,7 @@ class LinhXuanApp extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         ),
       ),
-      home: const DashboardScreen(),
+      home: const SplashScreen(),
     );
   }
 }

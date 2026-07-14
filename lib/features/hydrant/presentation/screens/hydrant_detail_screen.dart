@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../models/hydrant.dart';
 
@@ -7,9 +8,23 @@ class HydrantDetailScreen extends StatelessWidget {
 
   const HydrantDetailScreen({super.key, required this.hydrant});
 
+  Future<void> _openDirections() async {
+    final uri = Uri.parse(hydrant.directionsUrl);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> _openGoogleMaps() async {
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${hydrant.latitude},${hydrant.longitude}',
+    );
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final imagePath = hydrant.photos.isNotEmpty ? hydrant.photos.first : 'assets/images/logo_linh_xuan.png';
+    final imagePath = hydrant.photos.isNotEmpty
+        ? hydrant.photos.first
+        : 'assets/images/logo_linh_xuan.png';
 
     return Scaffold(
       appBar: AppBar(title: Text(hydrant.code)),
@@ -21,7 +36,8 @@ class HydrantDetailScreen extends StatelessWidget {
               imagePath,
               height: 210,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Image.asset('assets/images/logo_linh_xuan.png', height: 210),
+              errorBuilder: (_, __, ___) =>
+                  Image.asset('assets/images/logo_linh_xuan.png', height: 210),
             ),
           ),
           const SizedBox(height: 16),
@@ -36,14 +52,20 @@ class HydrantDetailScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '${hydrant.code} - ${hydrant.name.replaceFirst('${hydrant.code} - ', '')}',
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       _StatusBadge(status: hydrant.status),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(hydrant.address, style: const TextStyle(color: Colors.black54)),
+                  Text(
+                    hydrant.address,
+                    style: const TextStyle(color: Colors.black54),
+                  ),
                   const SizedBox(height: 16),
                   _InfoRow(icon: Icons.apartment, label: 'Khu phố', value: hydrant.quarter),
                   _InfoRow(icon: Icons.construction, label: 'Loại trụ', value: hydrant.type),
@@ -72,7 +94,7 @@ class HydrantDetailScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () {},
+                  onPressed: _openDirections,
                   icon: const Icon(Icons.directions),
                   label: const Text('Chỉ đường'),
                 ),
@@ -80,7 +102,7 @@ class HydrantDetailScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () {},
+                  onPressed: _openGoogleMaps,
                   icon: const Icon(Icons.map),
                   label: const Text('Google Maps'),
                 ),
