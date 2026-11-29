@@ -6,6 +6,8 @@ workflows:
     integrations:
       app_store_connect: codemagic
     environment:
+      groups:
+        - ios_signing_key
       flutter: stable
       xcode: latest
       cocoapods: default
