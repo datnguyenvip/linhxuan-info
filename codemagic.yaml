@@ -6,19 +6,22 @@ workflows:
     integrations:
       app_store_connect: codemagic
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: vn.dodacdat.linhxuansmartmap
       flutter: stable
       xcode: latest
       cocoapods: default
     scripts:
-      - name: Get Flutter packages
-        script: flutter pub get
-      - name: Install CocoaPods dependencies
+      - name: Set up keychain & auto-create App Store signing files
         script: |
-          find . -name "Podfile" -execdir pod install \;
-      - name: Set up code signing settings on Xcode project
+          keychain initialize
+          app-store-connect fetch-signing-files "vn.dodacdat.linhxuansmartmap" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+      - name: Get Flutter packages & CocoaPods
+        script: |
+          flutter pub get
+          cd ios && pod install && cd ..
+      - name: Apply provisioning profiles to Xcode project
         script: xcode-project use-profiles
       - name: Build IPA for TestFlight
         script: |
