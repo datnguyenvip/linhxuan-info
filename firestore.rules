@@ -1,0 +1,187 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: hydrants
+// Document ID: {docId} (hydrant code / ID)
+// Access: Public read; Admin-only create, update, delete.
+//
+// Collection: quarters
+// Document ID: {docId} (quarter ID, e.g., KP-1)
+// Access: Public read; Admin-only create, update, delete.
+//
+// Collection: government_places
+// Document ID: {docId} (place slug / ID)
+// Access: Public read; Admin-only create, update, delete.
+//
+// Collection: app_settings
+// Document ID: {docId} (e.g., anttt)
+// Access: Public read; Admin-only create, update, delete.
+//
+// Collection: ward_posts
+// Document ID: {postId} (auto-generated)
+// Fields:
+//   - category: string (required, 1..60 chars, non-empty when trimmed)
+//   - content: string (required, 5..2000 chars, >= 5 chars when trimmed)
+//   - quarter: string (required, 0..40 chars)
+//   - contactPhone: string (required, 0..30 chars; public once approved)
+//   - authorName: string (required, 0..80 chars)
+//   - imagesBase64: list<string> (required, max 3 items, each <= 320000 chars)
+//   - status: string (required; 'pending' on create; 'pending' | 'approved' | 'rejected' on admin update)
+//   - createdAt: timestamp (required; == request.time on create; immutable on update)
+//   - reviewedAt: timestamp (optional; admin update only)
+//   - reviewNote: string (optional, 0..500 chars; admin update only)
+// Access:
+//   - Read: Public if status == 'approved'; Admin can read all posts.
+//   - Create: Public submission (unauthenticated citizens), strictly validated with status == 'pending'.
+//   - Update / Delete: Admin only, with full schema and immutability validation on update.
+//
+// Default: Deny all other collections and subcollections.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.uid == "0F6H4oNWPSYkjDEfwnJ4GOaXIFU2";
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string
+        && val.size() >= minLen
+        && val.size() <= maxLen;
+    }
+
+    function isValidTrimmedString(val, minLen, maxLen) {
+      return isValidString(val, minLen, maxLen)
+        && val.trim().size() >= minLen;
+    }
+
+    function isValidImageBase64Item(item) {
+      return item is string && item.size() <= 320000;
+    }
+
+    function isValidImagesBase64(images) {
+      return images is list
+        && images.size() <= 3
+        && (images.size() < 1 || isValidImageBase64Item(images[0]))
+        && (images.size() < 2 || isValidImageBase64Item(images[1]))
+        && (images.size() < 3 || isValidImageBase64Item(images[2]));
+    }
+
+    // ===============================================================
+    // Domain Validators: ward_posts
+    // ===============================================================
+
+    function isValidWardPostCoreFields(data) {
+      return isValidTrimmedString(data.category, 1, 60)
+        && isValidTrimmedString(data.content, 5, 2000)
+        && isValidString(data.quarter, 0, 40)
+        && isValidString(data.contactPhone, 0, 30)
+        && isValidString(data.authorName, 0, 80)
+        && isValidImagesBase64(data.imagesBase64);
+    }
+
+    function isValidWardPostCreate(data) {
+      let createFields = [
+        'category',
+        'content',
+        'quarter',
+        'contactPhone',
+        'authorName',
+        'imagesBase64',
+        'status',
+        'createdAt'
+      ];
+      return hasOnlyAllowedFields(data, createFields)
+        && hasRequiredFields(data, createFields)
+        && isValidWardPostCoreFields(data)
+        && data.status == 'pending'
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidWardPostUpdate(data, prev) {
+      let requiredFields = [
+        'category',
+        'content',
+        'quarter',
+        'contactPhone',
+        'authorName',
+        'imagesBase64',
+        'status',
+        'createdAt'
+      ];
+      let allowedFields = [
+        'category',
+        'content',
+        'quarter',
+        'contactPhone',
+        'authorName',
+        'imagesBase64',
+        'status',
+        'createdAt',
+        'reviewedAt',
+        'reviewNote'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields)
+        && hasRequiredFields(data, requiredFields)
+        && isValidWardPostCoreFields(data)
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.createdAt == prev.createdAt
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && (!('reviewNote' in data) || isValidString(data.reviewNote, 0, 500));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /hydrants/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /quarters/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /government_places/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /app_settings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /ward_posts/{postId} {
+      allow read: if isAdmin() || resource.data.status == 'approved';
+      allow create: if isValidWardPostCreate(request.resource.data);
+      allow update: if isAdmin() && isValidWardPostUpdate(request.resource.data, resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

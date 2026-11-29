@@ -50,7 +50,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             const SizedBox(height: 10),
             const Text(
-              'Linh Xuan Smart Map',
+              'Linh Xuân Info',
               style: TextStyle(
                 color: Colors.white70,
                 fontSize: 18,

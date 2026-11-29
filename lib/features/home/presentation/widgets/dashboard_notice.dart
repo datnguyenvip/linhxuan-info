@@ -5,24 +5,26 @@ class DashboardNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
-      child: Padding(
-        padding: EdgeInsets.all(18),
-        child: Row(
+    return Card(
+      elevation: 2,
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      child: const Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.notifications_active, color: Colors.orange),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Thông báo hôm nay',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  SizedBox(height: 4),
-                  Text('Dữ liệu thông báo sẽ được bổ sung ở phiên bản sau.'),
-                ],
+            Text(
+              'Giới thiệu',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 12),
+            Text(
+              'Ứng dụng hỗ trợ tra cứu thông tin địa bàn, trụ nước, khu phố và chỉ đường phục vụ công tác ngoài hiện trường.',
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.5,
+                color: Colors.black87,
               ),
             ),
           ],

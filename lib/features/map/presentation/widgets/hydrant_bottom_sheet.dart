@@ -5,10 +5,7 @@ import 'package:linhxuan_smart_map/models/hydrant.dart';
 class HydrantBottomSheet extends StatelessWidget {
   final Hydrant hydrant;
 
-  const HydrantBottomSheet({
-    super.key,
-    required this.hydrant,
-  });
+  const HydrantBottomSheet({super.key, required this.hydrant});
 
   @override
   Widget build(BuildContext context) {
@@ -33,8 +30,13 @@ class HydrantBottomSheet extends StatelessWidget {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: _statusColor(hydrant.status).withOpacity(0.14),
-                  child: Icon(Icons.water_drop, color: _statusColor(hydrant.status)),
+                  backgroundColor: _statusColor(
+                    hydrant.status,
+                  ).withValues(alpha: 0.14),
+                  child: Icon(
+                    Icons.water_drop,
+                    color: _statusColor(hydrant.status),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -43,10 +45,16 @@ class HydrantBottomSheet extends StatelessWidget {
                     children: [
                       Text(
                         '${hydrant.code} - ${hydrant.name}',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 4),
-                      Text(hydrant.address, style: const TextStyle(color: Colors.black54)),
+                      Text(
+                        hydrant.address,
+                        style: const TextStyle(color: Colors.black54),
+                      ),
                     ],
                   ),
                 ),
@@ -57,7 +65,10 @@ class HydrantBottomSheet extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _Chip(text: hydrant.status, color: _statusColor(hydrant.status)),
+                _Chip(
+                  text: hydrant.status,
+                  color: _statusColor(hydrant.status),
+                ),
                 _Chip(text: hydrant.quarter, color: Colors.blue),
                 _Chip(text: hydrant.type, color: Colors.blueGrey),
               ],
@@ -98,8 +109,14 @@ class HydrantBottomSheet extends StatelessWidget {
 
   Color _statusColor(String status) {
     final normalized = status.toLowerCase();
-    if (normalized.contains('hư') || normalized.contains('hong') || normalized.contains('hỏng')) return Colors.red;
-    if (normalized.contains('kiểm') || normalized.contains('kiem')) return Colors.orange;
+    if (normalized.contains('hư') ||
+        normalized.contains('hong') ||
+        normalized.contains('hỏng')) {
+      return Colors.red;
+    }
+    if (normalized.contains('kiểm') || normalized.contains('kiem')) {
+      return Colors.orange;
+    }
     return Colors.green;
   }
 }
@@ -115,12 +132,16 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
         text,
-        style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
+        ),
       ),
     );
   }

@@ -1,7 +1,8 @@
 name: linhxuan_smart_map
-description: Linh Xuan Smart Map
-publish_to: 'none'
-version: 0.9.0+1
+description: Linh Xuân Info
+publish_to: "none"
+
+version: 1.2.0+4
 
 environment:
   sdk: ^3.12.2
@@ -9,20 +10,43 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
   cupertino_icons: ^1.0.8
   flutter_map: ^8.3.0
   latlong2: ^0.9.1
   flutter_map_marker_cluster: ^8.2.2
   url_launcher: ^6.3.2
-  geolocator: ^14.0.3
+  firebase_core: ^4.15.0
+  firebase_auth: ^6.7.0
+  cloud_firestore: ^6.10.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.6
 
 flutter:
   uses-material-design: true
+
   assets:
     - assets/images/logo_linh_xuan.png
     - assets/data/hydrants.json
+    - assets/data/quarters.json
+    - assets/data/quarter_boundaries.json
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo_linh_xuan.png"
+  min_sdk_android: 21
+
+flutter_native_splash:
+  color: "#1976D2"
+  image: assets/images/logo_linh_xuan.png
+  android: true
+  ios: true
+  web: false

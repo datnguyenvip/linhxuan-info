@@ -1,0 +1,436 @@
+[
+  {
+    "id": "KP-01",
+    "name": "Khu phố 1",
+    "areaHa": 51.96,
+    "households": 4110,
+    "leader": "Nguyễn Thị Cẩm Bình",
+    "secretary": "Nguyễn Văn Sửu",
+    "officers": [
+      {
+        "name": "Đoàn Nhật Minh",
+        "phone": "0903135060"
+      },
+      {
+        "name": "Đào Hoàng Phúc",
+        "phone": "0938093873"
+      },
+      {
+        "name": "Trần Phan Thương",
+        "phone": "0908391313"
+      }
+    ],
+    "address": "",
+    "latitude": 10.884664,
+    "longitude": 106.76507
+  },
+  {
+    "id": "KP-02",
+    "name": "Khu phố 2",
+    "areaHa": 55.87,
+    "households": 3146,
+    "leader": "Trần Thị Tú Anh",
+    "secretary": "Đinh Xuân Lâm",
+    "officers": [
+      {
+        "name": "Nguyễn Mạnh Dũng",
+        "phone": "0909562592"
+      },
+      {
+        "name": "Trần Lê Hoàn",
+        "phone": "0908945465"
+      },
+      {
+        "name": "Nguyễn Nam Phương",
+        "phone": "0903492592"
+      }
+    ],
+    "address": "",
+    "latitude": 10.88877,
+    "longitude": 106.769901
+  },
+  {
+    "id": "KP-03",
+    "name": "Khu phố 3",
+    "areaHa": 111.45,
+    "households": 3917,
+    "leader": "Dương Minh Lai",
+    "secretary": "Nguyễn Thị Thúy Hoa",
+    "officers": [
+      {
+        "name": "Phạm Minh Kiệt",
+        "phone": "0902424925"
+      },
+      {
+        "name": "Huỳnh Hoàng Hải",
+        "phone": "0909338775"
+      },
+      {
+        "name": "Nguyễn Văn Cường",
+        "phone": "0908585085"
+      }
+    ],
+    "address": "",
+    "latitude": 10.879105,
+    "longitude": 106.777357
+  },
+  {
+    "id": "KP-04",
+    "name": "Khu phố 4",
+    "areaHa": 47.12,
+    "households": 3277,
+    "leader": "Đỗ Thị The",
+    "secretary": "Mai Nguyệt Minh",
+    "officers": [
+      {
+        "name": "Hồ Công Minh",
+        "phone": "0868939799"
+      },
+      {
+        "name": "Nguyễn Lê Khang",
+        "phone": "0985282597"
+      }
+    ],
+    "address": "",
+    "latitude": 10.876908,
+    "longitude": 106.773184
+  },
+  {
+    "id": "KP-05",
+    "name": "Khu phố 5",
+    "areaHa": 35.73,
+    "households": 3056,
+    "leader": "Lê Thị Bình",
+    "secretary": "Nguyễn Thị Thu",
+    "officers": [
+      {
+        "name": "Trần Quốc Thịnh",
+        "phone": "0902007979"
+      },
+      {
+        "name": "Nguyễn Minh Thành",
+        "phone": "0971519091"
+      },
+      {
+        "name": "Trần Bá Dũng",
+        "phone": "0932194399"
+      }
+    ],
+    "address": "",
+    "latitude": 10.878408,
+    "longitude": 106.770003
+  },
+  {
+    "id": "KP-06",
+    "name": "Khu phố 6",
+    "areaHa": 29.29,
+    "households": 3337,
+    "leader": "Dương Chí Tâm",
+    "secretary": "Hồ Thanh Kim Oanh",
+    "officers": [
+      {
+        "name": "Huỳnh Tấn Phát",
+        "phone": "0909481321"
+      },
+      {
+        "name": "Huỳnh Duy Khánh",
+        "phone": "0906146891"
+      },
+      {
+        "name": "Lê Tiến Luật",
+        "phone": "0976239267"
+      }
+    ],
+    "address": "",
+    "latitude": 10.87693,
+    "longitude": 106.764753
+  },
+  {
+    "id": "KP-07",
+    "name": "Khu phố 7",
+    "areaHa": 27.14,
+    "households": 4219,
+    "leader": "Võ Thị Hà",
+    "secretary": "Vũ Văn Nhu",
+    "officers": [
+      {
+        "name": "Đỗ Thành Công",
+        "phone": "0937393991"
+      },
+      {
+        "name": "Phan Anh Tuấn",
+        "phone": "0902529097"
+      },
+      {
+        "name": "Trần Ngọc Hiếu",
+        "phone": "0933727828"
+      }
+    ],
+    "address": "",
+    "latitude": 10.873637,
+    "longitude": 106.768573
+  },
+  {
+    "id": "KP-08",
+    "name": "Khu phố 8",
+    "areaHa": 193.79,
+    "households": 3143,
+    "leader": "Nguyễn Thị Mỹ Lệ",
+    "secretary": "Trần Xuân Hạnh",
+    "officers": [
+      {
+        "name": "Nguyễn Hữu Anh Tài",
+        "phone": "0932971702"
+      },
+      {
+        "name": "Nguyễn Đức Khải",
+        "phone": "0989113946"
+      }
+    ],
+    "address": "",
+    "latitude": 10.865885,
+    "longitude": 106.769477
+  },
+  {
+    "id": "KP-09",
+    "name": "Khu phố 9",
+    "areaHa": 156.66,
+    "households": 2665,
+    "leader": "Trần Văn Hân",
+    "secretary": "Nguyễn Thị Phương Linh",
+    "officers": [
+      {
+        "name": "Lê Minh Thành",
+        "phone": "0866717304"
+      },
+      {
+        "name": "Võ Hoàng Phi Hải",
+        "phone": "0949354053"
+      }
+    ],
+    "address": "",
+    "latitude": 10.871051,
+    "longitude": 106.79795
+  },
+  {
+    "id": "KP-10",
+    "name": "Khu phố 10",
+    "areaHa": 31.23,
+    "households": 2966,
+    "leader": "Hà Thị Tuyết Phượng",
+    "secretary": "Võ Ngọc Thoan",
+    "officers": [
+      {
+        "name": "Trần Thanh Tùng",
+        "phone": "0988208517"
+      },
+      {
+        "name": "Lê Anh Tuấn",
+        "phone": "0902137722"
+      }
+    ],
+    "address": "",
+    "latitude": 10.86424,
+    "longitude": 106.790944
+  },
+  {
+    "id": "KP-11",
+    "name": "Khu phố 11",
+    "areaHa": 55.07,
+    "households": 3120,
+    "leader": "Cao Văn Hồng",
+    "secretary": "Đoàn Thị Kim Oanh",
+    "officers": [
+      {
+        "name": "Trần Thanh Hải",
+        "phone": "0938396652"
+      },
+      {
+        "name": "Phạm Tiến Hùng",
+        "phone": "0937967174"
+      }
+    ],
+    "address": "",
+    "latitude": 10.863392,
+    "longitude": 106.7864
+  },
+  {
+    "id": "KP-12",
+    "name": "Khu phố 12",
+    "areaHa": 111.2,
+    "households": 3262,
+    "leader": "Lê Tiến Dũng",
+    "secretary": "Nguyễn Trinh",
+    "officers": [
+      {
+        "name": "Nguyễn Trung Hiếu",
+        "phone": "0901430537"
+      },
+      {
+        "name": "Võ Hoàng Phúc",
+        "phone": "0983721939"
+      },
+      {
+        "name": "Nguyễn Mạnh Hùng",
+        "phone": "0983585950"
+      }
+    ],
+    "address": "",
+    "latitude": 10.858436,
+    "longitude": 106.780329
+  },
+  {
+    "id": "KP-13",
+    "name": "Khu phố 13",
+    "areaHa": 28.82,
+    "households": 3819,
+    "leader": "Đỗ Đức Trung",
+    "secretary": "Bùi Thị Hồng Vân",
+    "officers": [
+      {
+        "name": "Nguyễn Khắc Thiện",
+        "phone": "0985235114"
+      },
+      {
+        "name": "Phạm Tấn Đạt",
+        "phone": "0768695969"
+      },
+      {
+        "name": "Đoàn Như Ý",
+        "phone": "0938353507"
+      }
+    ],
+    "address": "",
+    "latitude": 10.85669,
+    "longitude": 106.773022
+  },
+  {
+    "id": "KP-14",
+    "name": "Khu phố 14",
+    "areaHa": 40.51,
+    "households": 3292,
+    "leader": "Lê Văn Mây",
+    "secretary": "Dương Thị Nhàn",
+    "officers": [
+      {
+        "name": "Nguyễn Hoàng Anh",
+        "phone": "0965456556"
+      },
+      {
+        "name": "Huỳnh Ngọc Tuấn",
+        "phone": "0982850730"
+      },
+      {
+        "name": "Nguyễn Thị Thanh Mai",
+        "phone": "0929679996"
+      },
+      {
+        "name": "Hồng Phi Sơn",
+        "phone": "0909037709"
+      }
+    ],
+    "address": "",
+    "latitude": 10.857684,
+    "longitude": 106.76912
+  },
+  {
+    "id": "KP-15",
+    "name": "Khu phố 15",
+    "areaHa": 58.28,
+    "households": 2201,
+    "leader": "Nguyễn Hữu Trí",
+    "secretary": "Nguyễn Tấn Đạt",
+    "officers": [
+      {
+        "name": "Đỗ Duy Tùng",
+        "phone": "0937727887"
+      },
+      {
+        "name": "Mai Huỳnh Đức Dũng",
+        "phone": "0906669390"
+      }
+    ],
+    "address": "",
+    "latitude": 10.862011,
+    "longitude": 106.764867
+  },
+  {
+    "id": "KP-16",
+    "name": "Khu phố 16",
+    "areaHa": 52.64,
+    "households": 3011,
+    "leader": "Nguyễn Thị Hồng Dung",
+    "secretary": "Nguyễn Tài Đức",
+    "officers": [
+      {
+        "name": "Ngô Ngọc Giáp",
+        "phone": "0389377814"
+      },
+      {
+        "name": "Phan Ngọc Kha",
+        "phone": "0703038878"
+      },
+      {
+        "name": "Phạm Hữu Trường",
+        "phone": "0922690922"
+      }
+    ],
+    "address": "",
+    "latitude": 10.863975,
+    "longitude": 106.758348
+  },
+  {
+    "id": "KP-17",
+    "name": "Khu phố 17",
+    "areaHa": 48.09,
+    "households": 3115,
+    "leader": "Huỳnh Thị Cẩm Loan",
+    "secretary": "Phạm Quang Phúc",
+    "officers": [
+      {
+        "name": "Tống Anh Dũng",
+        "phone": "0906545758"
+      },
+      {
+        "name": "Trần Thanh Long",
+        "phone": "0902761276"
+      },
+      {
+        "name": "Vũ Đình Hoàng",
+        "phone": "0931543707"
+      },
+      {
+        "name": "Hà Anh Tuấn",
+        "phone": "0967353858"
+      }
+    ],
+    "address": "",
+    "latitude": 10.858053,
+    "longitude": 106.754257
+  },
+  {
+    "id": "KP-18",
+    "name": "Khu phố 18",
+    "areaHa": 26.99,
+    "households": 2436,
+    "leader": "Nguyễn Hải Có",
+    "secretary": "Bùi Văn Thành",
+    "officers": [
+      {
+        "name": "Võ Văn Vân",
+        "phone": "0909230430"
+      },
+      {
+        "name": "Nguyễn Tuấn Anh",
+        "phone": "0961823299"
+      },
+      {
+        "name": "Lê Quốc Đoàn",
+        "phone": "0942966342"
+      }
+    ],
+    "address": "",
+    "latitude": 10.852701,
+    "longitude": 106.752399
+  }
+]

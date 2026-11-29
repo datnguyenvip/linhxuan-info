@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../features/splash/presentation/screens/splash_screen.dart';
-import '../features/home/presentation/screens/dashboard_screen.dart';
 
 class LinhXuanApp extends StatelessWidget {
   const LinhXuanApp({super.key});
@@ -8,7 +7,7 @@ class LinhXuanApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Phường Linh Xuân',
+      title: 'Linh Xuân Info',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -17,7 +16,9 @@ class LinhXuanApp extends StatelessWidget {
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 1.2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
         ),
       ),
       home: const SplashScreen(),

@@ -37,7 +37,9 @@ class Hydrant {
     final lat = _toDouble(json['latitude']);
     final lng = _toDouble(json['longitude']);
     final code = _text(json['ma_tru'] ?? json['code'] ?? json['id']);
-    final name = _text(json['ten_hien_thi'] ?? json['name'] ?? '$code - Trụ nước');
+    final name = _text(
+      json['ten_hien_thi'] ?? json['name'] ?? '$code - Trụ nước',
+    );
     final rawPhotos = json['photos'] ?? json['hinh_anh'] ?? json['imageUrl'];
 
     return Hydrant(
@@ -47,29 +49,55 @@ class Hydrant {
       address: _text(json['dia_chi'] ?? json['address']),
       quarter: _text(json['khu_pho'] ?? json['quarter']),
       type: _text(json['loai_tru'] ?? json['type']),
-      status: _text(json['tinh_trang'] ?? json['status'], fallback: 'Chưa cập nhật'),
-      priority: _text(json['muc_uu_tien'] ?? json['priority'], fallback: 'Chưa cập nhật'),
+      status: _text(
+        json['tinh_trang'] ?? json['status'],
+        fallback: 'Chưa cập nhật',
+      ),
+      priority: _text(
+        json['muc_uu_tien'] ?? json['priority'],
+        fallback: 'Chưa cập nhật',
+      ),
       latitude: lat,
       longitude: lng,
-      managementUnit: _text(json['don_vi_quan_ly'] ?? json['managementUnit'], fallback: 'Chưa cập nhật'),
-      personInCharge: _text(json['nguoi_phu_trach'] ?? json['personInCharge'], fallback: 'Chưa cập nhật'),
-      phone: _text(json['sdt_phu_trach'] ?? json['phone'], fallback: 'Chưa cập nhật'),
-      note: _text(json['ghi_chu'] ?? json['note'], fallback: 'Không có ghi chú.'),
+      managementUnit: _text(
+        json['don_vi_quan_ly'] ?? json['managementUnit'],
+        fallback: 'Chưa cập nhật',
+      ),
+      personInCharge: _text(
+        json['nguoi_phu_trach'] ?? json['personInCharge'],
+        fallback: 'Chưa cập nhật',
+      ),
+      phone: _text(
+        json['sdt_phu_trach'] ?? json['phone'],
+        fallback: 'Chưa cập nhật',
+      ),
+      note: _text(
+        json['ghi_chu'] ?? json['note'],
+        fallback: 'Không có ghi chú.',
+      ),
       photos: _photos(rawPhotos),
     );
   }
 
-  String get coordinateText => '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}';
+  String get coordinateText =>
+      '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}';
 
-  String get googleMapsUrl => 'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude';
+  String get googleMapsUrl =>
+      'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude';
 
-  String get directionsUrl => 'https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude';
+  String get directionsUrl =>
+      'https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude';
 
-  String get searchText => [code, name, address, quarter, type, status, managementUnit, personInCharge]
-      .join(' ')
-      .toLowerCase()
-      .replaceAll('-', '')
-      .replaceAll(' ', '');
+  String get searchText => [
+    code,
+    name,
+    address,
+    quarter,
+    type,
+    status,
+    managementUnit,
+    personInCharge,
+  ].join(' ').toLowerCase().replaceAll('-', '').replaceAll(' ', '');
 
   static String _text(dynamic value, {String fallback = ''}) {
     final text = (value ?? '').toString().trim();
@@ -82,7 +110,12 @@ class Hydrant {
   }
 
   static List<String> _photos(dynamic value) {
-    if (value is List) return value.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
+    if (value is List) {
+      return value
+          .map((e) => e.toString())
+          .where((e) => e.trim().isNotEmpty)
+          .toList();
+    }
     final text = (value ?? '').toString().trim();
     if (text.isEmpty) return const ['assets/images/logo_linh_xuan.png'];
     return [text];

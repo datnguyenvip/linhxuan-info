@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "611879765918",
+    "project_id": "linh-xuan-smart-map",
+    "storage_bucket": "linh-xuan-smart-map.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:611879765918:android:5959634de0cd6a9e4af88f",
+        "android_client_info": {
+          "package_name": "vn.dodacdat.linhxuansmartmap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAs8ZGnOtQEfCpe7p2H47thwXmHWOVIJLs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

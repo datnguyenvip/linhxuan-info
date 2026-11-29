@@ -9,42 +9,48 @@ class DashboardActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isWideScreen = MediaQuery.of(context).size.width > 700;
+
     return GridView.count(
-      crossAxisCount: MediaQuery.of(context).size.width > 700 ? 4 : 2,
+      crossAxisCount: isWideScreen ? 4 : 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisSpacing: 14,
       mainAxisSpacing: 14,
-      childAspectRatio: MediaQuery.of(context).size.width > 700 ? 1.5 : 1.25,
+      childAspectRatio: isWideScreen ? 1.35 : 0.95,
       children: [
         _ActionCard(
-          icon: Icons.search,
+          icon: Icons.search_rounded,
           title: 'Tra cứu',
-          subtitle: 'Tìm trụ nước',
+          subtitle: 'Tra cứu dữ liệu',
           color: LXColors.primary,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SearchScreen()),
-          ),
+          onTap: () {
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SearchScreen()));
+          },
         ),
         _ActionCard(
-          icon: Icons.map,
+          icon: Icons.map_rounded,
           title: 'Bản đồ',
           subtitle: '163 trụ nước',
           color: LXColors.success,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const HydrantMapScreen()),
-          ),
+          onTap: () {
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const HydrantMapScreen()));
+          },
         ),
         const _ActionCard(
-          icon: Icons.campaign,
+          icon: Icons.campaign_rounded,
           title: 'Phản ánh',
-          subtitle: 'Gửi hiện trường',
+          subtitle: 'Đang hoàn thiện',
           color: LXColors.red,
         ),
         const _ActionCard(
-          icon: Icons.phone,
-          title: 'Liên hệ',
-          subtitle: 'Số điện thoại',
+          icon: Icons.info_outline_rounded,
+          title: 'Thông tin',
+          subtitle: 'Về ứng dụng',
           color: LXColors.warning,
         ),
       ],
@@ -69,41 +75,69 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: color.withValues(alpha: 0.12),
-                child: Icon(icon, color: color),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(color: Colors.black54, fontSize: 13),
-                    ),
-                  ],
+    final isEnabled = onTap != null;
+
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.04)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 12,
+              offset: Offset(0, 5),
+            ),
+          ],
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 30,
+                    color: isEnabled ? color : color.withValues(alpha: 0.75),
+                  ),
                 ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    height: 1.2,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.black.withValues(alpha: 0.52),
+                    fontSize: 14,
+                    height: 1.2,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

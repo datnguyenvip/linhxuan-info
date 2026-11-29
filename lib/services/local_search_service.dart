@@ -35,9 +35,10 @@ class LocalSearchService {
       return SearchItem(
         id: hydrant.id,
         type: SearchItemType.hydrant,
-        title: '${hydrant.code} - ${hydrant.name.replaceFirst('${hydrant.code} - ', '')}',
+        title:
+            '${hydrant.code} - ${hydrant.name.replaceFirst('${hydrant.code} - ', '')}',
         subtitle: '${hydrant.address}, ${hydrant.quarter}',
-        keywords: hydrant.searchKeywords,
+        keywords: hydrant.searchText,
         hydrant: hydrant,
       );
     });
@@ -46,7 +47,9 @@ class LocalSearchService {
     final staticMatches = q.isEmpty
         ? _staticItems
         : _staticItems.where((item) {
-            final haystack = TextNormalizer.normalize('${item.title} ${item.subtitle} ${item.keywords}');
+            final haystack = TextNormalizer.normalize(
+              '${item.title} ${item.subtitle} ${item.keywords}',
+            );
             return haystack.contains(q);
           });
 
