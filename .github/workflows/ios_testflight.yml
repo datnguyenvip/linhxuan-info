@@ -2,6 +2,12 @@ name: Build & Upload iOS TestFlight
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - codex/linhxuan-ios-1.2.1
+
+permissions:
+  contents: read
 
 jobs:
   ios-testflight:
@@ -90,12 +96,6 @@ jobs:
 
           flutter build ipa --release --export-options-plist=$RUNNER_TEMP/ExportOptions.plist
 
-      - name: Upload IPA artifact to GitHub Actions
-        uses: actions/upload-artifact@v4
-        with:
-          name: LinhXuanInfo-iOS-IPA
-          path: build/ios/ipa/*.ipa
-
       - name: Upload IPA to TestFlight via App Store Connect API
         env:
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
@@ -108,5 +108,6 @@ jobs:
             IPA_FILE=$(ls build/ios/ipa/*.ipa | head -n 1)
             xcrun altool --upload-app --type ios -f "$IPA_FILE" --apiKey "$ASC_API_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           else
-            echo "ASC_API_KEY_* secrets not set; IPA uploaded as GitHub Artifact only."
+            echo "::error::Configure the App Store Connect API secrets to upload to TestFlight."
+            exit 1
           fi

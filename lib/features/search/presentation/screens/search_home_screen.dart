@@ -26,7 +26,7 @@ class SearchHomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           const Text(
-            '4 danh mục khả dụng • 2 danh mục đang phát triển',
+            '4 danh mục tra cứu khả dụng',
             style: TextStyle(color: Colors.black45, fontSize: 13),
           ),
           const SizedBox(height: 20),
@@ -83,24 +83,6 @@ class SearchHomeScreen extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 14),
-
-          const _CategoryCard(
-            icon: Icons.temple_buddhist_rounded,
-            color: Color(0xFFF57C00),
-            title: 'Cơ sở tín ngưỡng',
-            subtitle: 'Đang phát triển',
-            enabled: false,
-          ),
-          const SizedBox(height: 14),
-
-          const _CategoryCard(
-            icon: Icons.storefront_rounded,
-            color: Colors.blueGrey,
-            title: 'Cơ sở kinh doanh',
-            subtitle: 'Đang phát triển',
-            enabled: false,
-          ),
         ],
       ),
     );
@@ -113,7 +95,6 @@ class _CategoryCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
-  final bool enabled;
 
   const _CategoryCard({
     required this.icon,
@@ -121,7 +102,6 @@ class _CategoryCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.onTap,
-    this.enabled = true,
   });
 
   @override
@@ -143,7 +123,7 @@ class _CategoryCard extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: enabled ? onTap : null,
+          onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(18),
             child: Row(
@@ -155,11 +135,7 @@ class _CategoryCard extends StatelessWidget {
                     color: color.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    icon,
-                    color: enabled ? color : color.withValues(alpha: 0.7),
-                    size: 28,
-                  ),
+                  child: Icon(icon, color: color, size: 28),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -168,43 +144,21 @@ class _CategoryCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: enabled ? Colors.black87 : Colors.black45,
+                          color: Colors.black87,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: TextStyle(
-                          color: enabled ? Colors.black54 : Colors.black38,
-                        ),
+                        style: const TextStyle(color: Colors.black54),
                       ),
                     ],
                   ),
                 ),
-                if (enabled)
-                  const Icon(Icons.chevron_right_rounded, color: Colors.black38)
-                else
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Text(
-                      'Sắp có',
-                      style: TextStyle(
-                        color: Colors.orange,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                const Icon(Icons.chevron_right_rounded, color: Colors.black38),
               ],
             ),
           ),

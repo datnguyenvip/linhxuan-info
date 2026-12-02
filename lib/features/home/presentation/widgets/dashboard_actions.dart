@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/lx_colors.dart';
+import '../../../../features/info/presentation/screens/information_screen.dart';
 import '../../../../features/map/presentation/screens/hydrant_map_screen.dart';
+import '../../../../features/quarter/presentation/screens/quarter_list_screen.dart';
 import '../../../../features/search/presentation/screens/search_screen.dart';
 
 class DashboardActions extends StatelessWidget {
@@ -41,17 +43,27 @@ class DashboardActions extends StatelessWidget {
             ).push(MaterialPageRoute(builder: (_) => const HydrantMapScreen()));
           },
         ),
-        const _ActionCard(
-          icon: Icons.campaign_rounded,
-          title: 'Phản ánh',
-          subtitle: 'Đang hoàn thiện',
+        _ActionCard(
+          icon: Icons.location_city_rounded,
+          title: 'Khu phố',
+          subtitle: '18 khu phố',
           color: LXColors.red,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const QuarterListScreen()),
+            );
+          },
         ),
-        const _ActionCard(
+        _ActionCard(
           icon: Icons.info_outline_rounded,
           title: 'Thông tin',
           subtitle: 'Về ứng dụng',
           color: LXColors.warning,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const InformationScreen()),
+            );
+          },
         ),
       ],
     );

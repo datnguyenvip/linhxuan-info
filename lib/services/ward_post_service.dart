@@ -11,6 +11,24 @@ class WardPostService {
   static const int maxSingleImageBase64Length = 300000;
   static const int maxTotalImagesBase64Length = 750000;
 
+  static const List<String> _prohibitedTerms = [
+    'cờ bạc',
+    'cá độ',
+    'tín dụng đen',
+    'bốc bát họ',
+    'vay nóng',
+    'đồi trụy',
+    'khiêu dâm',
+    'mại dâm',
+    'ma túy',
+    'vũ khí',
+  ];
+
+  static bool containsProhibitedContent(String raw) {
+    final lower = raw.toLowerCase();
+    return _prohibitedTerms.any(lower.contains);
+  }
+
   static CollectionReference<Map<String, dynamic>> get _ref =>
       FirestoreDataService.db.collection(collection);
 
@@ -51,6 +69,11 @@ class WardPostService {
     }
     if (trimmedContent.length > 2000) {
       throw ArgumentError('Nội dung bài đăng không được vượt quá 2000 ký tự.');
+    }
+    if (containsProhibitedContent('$trimmedContent $authorName')) {
+      throw ArgumentError(
+        'Nội dung có từ ngữ vi phạm Quy tắc cộng đồng. Vui lòng kiểm tra lại.',
+      );
     }
     if (imagesBase64.length > maxImagesPerPost) {
       throw ArgumentError('Chỉ có thể đính kèm tối đa $maxImagesPerPost ảnh.');

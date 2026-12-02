@@ -2,7 +2,7 @@ name: linhxuan_smart_map
 description: Linh Xuân Info
 publish_to: "none"
 
-version: 1.2.0+4
+version: 1.2.1+5
 
 environment:
   sdk: ^3.12.2
@@ -20,6 +20,7 @@ dependencies:
   firebase_auth: ^6.7.0
   cloud_firestore: ^6.10.0
   image_picker: ^1.2.4
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +42,7 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
+  remove_alpha_ios: true
   image_path: "assets/images/logo_linh_xuan.png"
   min_sdk_android: 21
 

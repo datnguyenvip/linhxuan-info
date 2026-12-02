@@ -6,6 +6,7 @@ import '../../../../models/ward_info.dart';
 import '../../../../services/quarter_service.dart';
 import '../../../quarter/presentation/screens/quarter_detail_screen.dart';
 import '../../../quarter/presentation/screens/quarter_map_screen.dart';
+import '../widgets/government_disclaimer_banner.dart';
 
 class WardIntroScreen extends StatefulWidget {
   final bool focusLookup;
@@ -253,6 +254,8 @@ class _WardIntroScreenState extends State<WardIntroScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          const GovernmentDisclaimerBanner(compact: true),
           const SizedBox(height: 14),
 
           // Thông tin thành lập
