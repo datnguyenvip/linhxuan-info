@@ -183,5 +183,32 @@ service cloud.firestore {
       allow update: if isAdmin() && isValidWardPostUpdate(request.resource.data, resource.data);
       allow delete: if isAdmin();
     }
+
+    match /post_reports/{reportId} {
+      allow read, delete: if isAdmin();
+      allow create: if hasOnlyAllowedFields(request.resource.data, [
+          'postId',
+          'postAuthor',
+          'postCategory',
+          'reason',
+          'details',
+          'createdAt'
+        ])
+        && hasRequiredFields(request.resource.data, [
+          'postId',
+          'postAuthor',
+          'postCategory',
+          'reason',
+          'details',
+          'createdAt'
+        ])
+        && isValidTrimmedString(request.resource.data.postId, 1, 120)
+        && isValidString(request.resource.data.postAuthor, 0, 100)
+        && isValidString(request.resource.data.postCategory, 0, 80)
+        && isValidTrimmedString(request.resource.data.reason, 1, 160)
+        && isValidString(request.resource.data.details, 0, 500)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt == request.time;
+    }
   }
 }

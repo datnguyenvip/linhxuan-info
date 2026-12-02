@@ -8,6 +8,7 @@ import '../../../cskv/presentation/screens/cskv_list_screen.dart';
 import '../../../government/presentation/screens/government_place_list_screen.dart';
 import '../../../info/presentation/screens/information_screen.dart';
 import '../../../info/presentation/screens/ward_intro_screen.dart';
+import '../../../info/presentation/widgets/government_disclaimer_banner.dart';
 import '../../../map/presentation/screens/hydrant_map_screen.dart';
 import '../../../quarter/presentation/screens/quarter_list_screen.dart';
 import '../../../quarter/presentation/screens/quarter_map_screen.dart';
@@ -220,7 +221,7 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Phản ánh ANTT - Liên hệ trực ban',
+                'Danh bạ trực ban ANTT công khai',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
@@ -241,7 +242,16 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
                 icon: Icons.phone_outlined,
                 text: settings.dutyPhone,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 10),
+              const Text(
+                'Lưu ý: Ứng dụng chỉ cung cấp số điện thoại trực ban công khai để người dân tự gọi trực tiếp qua nhà mạng; ứng dụng không đại diện cơ quan Công an và không tiếp nhận tin báo trực tuyến.',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: Colors.black54,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
@@ -556,12 +566,14 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
         ),
         const SizedBox(height: 8),
         _SlimActionTab(
-          icon: Icons.campaign_rounded,
+          icon: Icons.phone_in_talk_rounded,
           color: const Color(0xFFD32F2F),
-          title: 'Phản ánh ANTT',
-          subtitle: 'Gọi trực ban Công an phường • Chỉ đường',
+          title: 'Danh bạ trực ban ANTT',
+          subtitle: 'Số điện thoại trực ban công khai & chỉ đường',
           onTap: () => _showFeedbackSheet(context),
         ),
+        const SizedBox(height: 12),
+        const GovernmentDisclaimerBanner(compact: true),
       ],
     );
   }

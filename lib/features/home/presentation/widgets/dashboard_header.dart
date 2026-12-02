@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../cskv/presentation/screens/cskv_list_screen.dart';
+import '../../../government/presentation/screens/government_place_list_screen.dart';
 import '../../../hydrant/presentation/screens/hydrant_list_screen.dart';
 import '../../../quarter/presentation/screens/quarter_list_screen.dart';
 
@@ -49,27 +51,24 @@ class SearchHomeScreen extends StatelessWidget {
             icon: Icons.badge,
             color: const Color(0xFF2E7D32),
             title: 'CSKV',
-            subtitle: 'Đang hoàn thiện',
-            enabled: false,
-            onTap: () {},
+            subtitle: 'Danh sách CSKV',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CskvListScreen()),
+            ),
           ),
           const SizedBox(height: 12),
           _CategoryCard(
-            icon: Icons.temple_buddhist,
-            color: const Color(0xFFF57C00),
-            title: 'Cơ sở tín ngưỡng',
-            subtitle: 'Đang hoàn thiện',
-            enabled: false,
-            onTap: () {},
-          ),
-          const SizedBox(height: 12),
-          _CategoryCard(
-            icon: Icons.store,
-            color: Colors.blueGrey,
-            title: 'Cơ sở kinh doanh',
-            subtitle: 'Đang hoàn thiện',
-            enabled: false,
-            onTap: () {},
+            icon: Icons.account_balance,
+            color: const Color(0xFF1565C0),
+            title: 'Cơ quan nhà nước',
+            subtitle: 'Danh bạ & chỉ đường',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const GovernmentPlaceListScreen(),
+              ),
+            ),
           ),
         ],
       ),
@@ -83,7 +82,6 @@ class _CategoryCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final bool enabled;
 
   const _CategoryCard({
     required this.icon,
@@ -91,7 +89,6 @@ class _CategoryCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.enabled = true,
   });
 
   @override
@@ -100,7 +97,7 @@ class _CategoryCard extends StatelessWidget {
       elevation: 1,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: enabled ? onTap : null,
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -117,26 +114,20 @@ class _CategoryCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: enabled ? null : Colors.black45,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: TextStyle(
-                        color: enabled ? Colors.black54 : Colors.black38,
-                      ),
+                      style: const TextStyle(color: Colors.black54),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                enabled ? Icons.chevron_right : Icons.lock_outline,
-                color: Colors.grey,
-              ),
+              const Icon(Icons.chevron_right, color: Colors.grey),
             ],
           ),
         ),

@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:linhxuan_smart_map/core/config/app_config.dart';
+import 'package:linhxuan_smart_map/features/info/presentation/screens/information_screen.dart';
 import 'package:linhxuan_smart_map/features/info/presentation/screens/ward_intro_screen.dart';
 import 'package:linhxuan_smart_map/models/ward_info.dart';
+import 'package:linhxuan_smart_map/models/ward_post.dart';
 import 'package:linhxuan_smart_map/services/quarter_boundary_service.dart';
+import 'package:linhxuan_smart_map/services/ward_post_moderation_service.dart';
+import 'package:linhxuan_smart_map/services/ward_post_service.dart';
 
 void main() {
   group('WardInfoData 63 -> 18 merger integrity', () {
@@ -103,5 +108,70 @@ void main() {
     await tester.pump();
 
     expect(find.text('Khu phố 50 cũ → Khu phố 15 mới'), findsOneWidget);
+  });
+
+  group('Google Play policy compliance checks', () {
+    test('official government sources use .gov.vn domains', () {
+      expect(AppConfig.officialSources, isNotEmpty);
+      for (final source in AppConfig.officialSources) {
+        expect(source.url, startsWith('https://'));
+        expect(source.url, contains('.gov.vn'));
+      }
+      expect(AppConfig.nonAffiliationFull, contains('KHÔNG đại diện'));
+    });
+
+    test('prohibited content filter catches abusive terms', () {
+      expect(
+        WardPostService.containsProhibitedContent('Cho vay tín dụng đen lãi thấp'),
+        isTrue,
+      );
+      expect(
+        WardPostService.containsProhibitedContent('Cho thuê phòng trọ sạch đẹp'),
+        isFalse,
+      );
+    });
+
+    test('moderation service hides posts and blocks authors', () async {
+      await WardPostModerationService.clearHiddenAndBlocked();
+      const post1 = WardPost(
+        id: 'p1',
+        category: 'Cho thuê phòng trọ',
+        content: 'Phòng trọ giá rẻ',
+        authorName: 'Nguyễn Văn B',
+        contactPhone: '0909123456',
+      );
+      const post2SameAuthor = WardPost(
+        id: 'p2',
+        category: 'Mua bán / Rao vặt',
+        content: 'Bán bàn ghế cũ',
+        authorName: 'Nguyễn Văn B',
+        contactPhone: '0909123456',
+      );
+
+      var state = await WardPostModerationService.loadState();
+      expect(WardPostModerationService.isVisible(post1, state), isTrue);
+
+      state = await WardPostModerationService.hidePost('p1');
+      expect(WardPostModerationService.isVisible(post1, state), isFalse);
+      expect(WardPostModerationService.isVisible(post2SameAuthor, state), isTrue);
+
+      state = await WardPostModerationService.blockAuthor(post1);
+      expect(WardPostModerationService.isVisible(post2SameAuthor, state), isFalse);
+    });
+
+    testWidgets('InformationScreen displays disclaimer and privacy policy items', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: InformationScreen()),
+      );
+      await tester.pump();
+
+      expect(find.textContaining('KHÔNG đại diện'), findsWidgets);
+      expect(
+        find.text('Chính sách quyền riêng tư & Xóa dữ liệu'),
+        findsOneWidget,
+      );
+    });
   });
 }

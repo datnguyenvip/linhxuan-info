@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../models/quarter.dart';
 import '../../../../services/quarter_service.dart';
+import '../../../info/presentation/widgets/government_disclaimer_banner.dart';
 
 class CskvListScreen extends StatefulWidget {
   const CskvListScreen({super.key});
@@ -116,8 +117,12 @@ class _CskvListScreenState extends State<CskvListScreen> {
 
           return Column(
             children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: GovernmentDisclaimerBanner(compact: true),
+              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                 child: TextField(
                   controller: _searchController,
                   onChanged: (value) => setState(() => _query = value),

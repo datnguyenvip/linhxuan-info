@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../models/government_place.dart';
 import '../../../../services/firestore_data_service.dart';
+import '../../../info/presentation/widgets/government_disclaimer_banner.dart';
 
 class GovernmentPlaceListScreen extends StatefulWidget {
   const GovernmentPlaceListScreen({super.key});
@@ -103,10 +104,13 @@ class _GovernmentPlaceListScreenState extends State<GovernmentPlaceListScreen> {
             final places = snapshot.data ?? const <GovernmentPlace>[];
             return ListView.separated(
               padding: const EdgeInsets.all(16),
-              itemCount: places.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemCount: places.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final place = places[index];
+                if (index == 0) {
+                  return const GovernmentDisclaimerBanner(compact: true);
+                }
+                final place = places[index - 1];
                 return Card(
                   elevation: 0,
                   child: Padding(

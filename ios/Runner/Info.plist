@@ -26,6 +26,16 @@
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>tel</string>
+			<string>mailto</string>
+			<string>https</string>
+			<string>http</string>
+			<string>comgooglemaps</string>
+		</array>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Linh Xuân Info cần truy cập thư viện ảnh để bạn đính kèm hình ảnh vào bài đăng trong phường.</string>
 		<key>NSCameraUsageDescription</key>
