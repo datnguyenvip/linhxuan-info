@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../models/food_entertainment_place.dart';
 import '../../../../models/ward_post.dart';
 import '../../../../services/admin_auth_service.dart';
 import '../../../../services/firestore_data_service.dart';
+import '../../../../services/food_entertainment_service.dart';
 import '../../../../services/ward_post_service.dart';
 import 'admin_antt_screen.dart';
+import 'admin_food_entertainment_screen.dart';
 import 'admin_government_screen.dart';
 import 'admin_hydrants_screen.dart';
 import 'admin_posts_screen.dart';
@@ -120,6 +123,37 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   context,
                   MaterialPageRoute(builder: (_) => const AdminPostsScreen()),
                 ),
+              );
+            },
+          ),
+          StreamBuilder<List<FoodEntertainmentPlace>>(
+            stream: FoodEntertainmentService.watchAllPlacesForAdmin(),
+            builder: (context, placeSnap) {
+              final pendingPlaces = (placeSnap.data ?? const [])
+                  .where((p) => p.status == FoodPlaceStatus.pending)
+                  .length;
+              return StreamBuilder<List<FoodPlaceReport>>(
+                stream: FoodEntertainmentService.watchReportsForAdmin(),
+                builder: (context, reportSnap) {
+                  final pendingReports = (reportSnap.data ?? const [])
+                      .where((r) => r.status == 'pending')
+                      .length;
+                  final totalBadge = pendingPlaces + pendingReports;
+                  return _AdminTile(
+                    icon: Icons.store_mall_directory_rounded,
+                    title: 'Danh bạ Tiện ích (Sức khỏe, Ăn uống, Mua sắm)',
+                    subtitle: totalBadge > 0
+                        ? '$pendingPlaces địa điểm chờ duyệt • $pendingReports báo cáo thay đổi'
+                        : 'Duyệt địa điểm mới, xử lý báo cáo đóng cửa / đổi địa chỉ',
+                    badgeCount: totalBadge,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AdminFoodEntertainmentScreen(),
+                      ),
+                    ),
+                  );
+                },
               );
             },
           ),

@@ -2,7 +2,7 @@ name: linhxuan_smart_map
 description: Linh Xuân Info
 publish_to: "none"
 
-version: 1.2.1+5
+version: 1.3.0+8
 
 environment:
   sdk: ^3.12.2
@@ -38,6 +38,9 @@ flutter:
     - assets/data/hydrants.json
     - assets/data/quarters.json
     - assets/data/quarter_boundaries.json
+    - assets/data/food_entertainment_places.json
+    - assets/data/health_education_places.json
+    - assets/data/shopping_places.json
 
 flutter_launcher_icons:
   android: true

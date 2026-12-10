@@ -111,11 +111,14 @@ void main() {
   });
 
   group('Google Play policy compliance checks', () {
-    test('official government sources use .gov.vn domains', () {
+    test('official government sources use valid gov.vn or chinhphu.vn domains', () {
       expect(AppConfig.officialSources, isNotEmpty);
       for (final source in AppConfig.officialSources) {
         expect(source.url, startsWith('https://'));
-        expect(source.url, contains('.gov.vn'));
+        expect(
+          source.url.contains('.gov.vn') || source.url.contains('chinhphu.vn'),
+          isTrue,
+        );
       }
       expect(AppConfig.nonAffiliationFull, contains('KHÔNG đại diện'));
     });

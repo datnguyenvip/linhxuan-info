@@ -210,5 +210,122 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp
         && request.resource.data.createdAt == request.time;
     }
+
+    match /food_places/{placeId} {
+      allow read: if isAdmin() || resource.data.status == 'approved';
+      allow create: if isAdmin()
+        || (hasOnlyAllowedFields(request.resource.data, [
+              'name',
+              'category',
+              'address',
+              'phone',
+              'inWard',
+              'distanceKm',
+              'note',
+              'submittedBy',
+              'status',
+              'isClosed',
+              'createdAt'
+            ])
+            && hasRequiredFields(request.resource.data, [
+              'name',
+              'category',
+              'address',
+              'phone',
+              'inWard',
+              'distanceKm',
+              'note',
+              'submittedBy',
+              'status',
+              'isClosed',
+              'createdAt'
+            ])
+            && isValidTrimmedString(request.resource.data.name, 2, 120)
+            && isValidTrimmedString(request.resource.data.category, 1, 40)
+            && isValidTrimmedString(request.resource.data.address, 5, 250)
+            && isValidString(request.resource.data.phone, 0, 30)
+            && request.resource.data.inWard is bool
+            && request.resource.data.distanceKm is number
+            && request.resource.data.distanceKm >= 0
+            && request.resource.data.distanceKm <= 5
+            && isValidString(request.resource.data.note, 0, 400)
+            && isValidString(request.resource.data.submittedBy, 0, 80)
+            && request.resource.data.status == 'pending'
+            && request.resource.data.isClosed == false
+            && request.resource.data.createdAt is timestamp
+            && request.resource.data.createdAt == request.time);
+      allow update, delete: if isAdmin();
+    }
+
+    match /food_reviews/{reviewId} {
+      allow read: if true;
+      allow create: if hasOnlyAllowedFields(request.resource.data, [
+          'placeId',
+          'placeName',
+          'rating',
+          'comment',
+          'reviewerName',
+          'createdAt'
+        ])
+        && hasRequiredFields(request.resource.data, [
+          'placeId',
+          'placeName',
+          'rating',
+          'comment',
+          'reviewerName',
+          'createdAt'
+        ])
+        && isValidTrimmedString(request.resource.data.placeId, 1, 120)
+        && isValidTrimmedString(request.resource.data.placeName, 1, 140)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && isValidTrimmedString(request.resource.data.comment, 3, 800)
+        && isValidString(request.resource.data.reviewerName, 0, 80)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /food_reports/{reportId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if hasOnlyAllowedFields(request.resource.data, [
+          'placeId',
+          'placeName',
+          'reportType',
+          'suggestedAddress',
+          'suggestedPhone',
+          'details',
+          'reporterName',
+          'status',
+          'createdAt'
+        ])
+        && hasRequiredFields(request.resource.data, [
+          'placeId',
+          'placeName',
+          'reportType',
+          'suggestedAddress',
+          'suggestedPhone',
+          'details',
+          'reporterName',
+          'status',
+          'createdAt'
+        ])
+        && isValidTrimmedString(request.resource.data.placeId, 1, 120)
+        && isValidTrimmedString(request.resource.data.placeName, 1, 140)
+        && request.resource.data.reportType in [
+          'closed',
+          'changed_address',
+          'changed_phone',
+          'other'
+        ]
+        && isValidString(request.resource.data.suggestedAddress, 0, 250)
+        && isValidString(request.resource.data.suggestedPhone, 0, 30)
+        && isValidString(request.resource.data.details, 0, 500)
+        && isValidString(request.resource.data.reporterName, 0, 80)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt == request.time;
+    }
   }
 }

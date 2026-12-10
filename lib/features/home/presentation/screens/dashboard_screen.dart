@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../models/food_entertainment_place.dart';
 import '../../../../models/ward_info.dart';
 import '../../../../services/firestore_data_service.dart';
 import '../../../community/presentation/screens/ward_posts_screen.dart';
 import '../../../cskv/presentation/screens/cskv_list_screen.dart';
+import '../../../food_entertainment/presentation/screens/food_entertainment_screen.dart';
 import '../../../government/presentation/screens/government_place_list_screen.dart';
 import '../../../info/presentation/screens/information_screen.dart';
 import '../../../info/presentation/screens/ward_intro_screen.dart';
@@ -20,35 +22,23 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 4, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
+class _DashboardScreenState extends State<DashboardScreen> {
+  int _selectedIndex = 0;
 
   void _selectTab(int index) {
-    if (_tabController.index == index) return;
-    _tabController.animateTo(index);
+    if (_selectedIndex == index) return;
+    setState(() => _selectedIndex = index);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         backgroundColor: const Color(0xFF1565C0),
         foregroundColor: Colors.white,
         elevation: 0,
-        toolbarHeight: 52,
+        toolbarHeight: 50,
         titleSpacing: 14,
         title: Row(
           children: [
@@ -88,59 +78,296 @@ class _DashboardScreenState extends State<DashboardScreen>
                 MaterialPageRoute(builder: (_) => const QuarterMapScreen()),
               );
             },
-            icon: const Icon(Icons.map_rounded, size: 22),
+            icon: Container(
+              width: 32,
+              height: 32,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const _GoogleMapsPinIcon(size: 22),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Thông tin ứng dụng',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const InformationScreen()),
+              );
+            },
+            icon: const Icon(Icons.info_outline_rounded, size: 24),
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(42),
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            indicatorColor: Colors.white,
-            indicatorWeight: 3,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 14),
-            labelStyle: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+          preferredSize: const Size.fromHeight(104),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1),
+              ),
             ),
-            unselectedLabelStyle: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w500,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _NavGridButton(
+                        icon: Icons.home_rounded,
+                        label: 'Trang chủ',
+                        color: const Color(0xFF1565C0),
+                        selected: _selectedIndex == 0,
+                        onTap: () => _selectTab(0),
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: _NavGridButton(
+                        icon: Icons.local_hospital_rounded,
+                        label: 'Sức khỏe -\nGiáo dục',
+                        color: const Color(0xFF00897B),
+                        selected: _selectedIndex == 1,
+                        onTap: () => _selectTab(1),
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: _NavGridButton(
+                        icon: Icons.restaurant_rounded,
+                        label: 'Ăn uống -\nGiải trí',
+                        color: const Color(0xFFE65100),
+                        selected: _selectedIndex == 2,
+                        onTap: () => _selectTab(2),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _NavGridButton(
+                        icon: Icons.shopping_bag_rounded,
+                        label: 'Mua sắm',
+                        color: const Color(0xFFC2185B),
+                        selected: _selectedIndex == 3,
+                        onTap: () => _selectTab(3),
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: _NavGridButton(
+                        icon: Icons.forum_rounded,
+                        label: 'Thông tin trong phường',
+                        color: const Color(0xFF6A1B9A),
+                        selected: _selectedIndex == 4,
+                        onTap: () => _selectTab(4),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            tabs: const [
-              Tab(height: 40, text: 'Trang chủ'),
-              Tab(height: 40, text: 'Khu phố'),
-              Tab(height: 40, text: 'Thông tin trong phường'),
-              Tab(height: 40, text: 'Thông tin'),
-            ],
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
+      body: IndexedStack(
+        index: _selectedIndex,
         children: [
           _HomeOverviewTab(
-            onOpenQuarterTab: () => _selectTab(1),
-            onOpenCommunityTab: () => _selectTab(2),
+            onOpenHealthEduTab: () => _selectTab(1),
+            onOpenFoodEntTab: () => _selectTab(2),
+            onOpenShoppingTab: () => _selectTab(3),
+            onOpenCommunityTab: () => _selectTab(4),
           ),
-          const QuarterListScreen(showAppBar: false),
+          const FoodEntertainmentScreen(
+            section: PlaceSection.healthEducation,
+            showAppBar: false,
+          ),
+          const FoodEntertainmentScreen(
+            section: PlaceSection.foodEntertainment,
+            showAppBar: false,
+          ),
+          const FoodEntertainmentScreen(
+            section: PlaceSection.shopping,
+            showAppBar: false,
+          ),
           const WardPostsScreen(showAppBar: false),
-          const InformationScreen(showAppBar: false),
         ],
       ),
     );
   }
 }
 
+class _NavGridButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _NavGridButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? color : color.withValues(alpha: 0.11),
+      elevation: selected ? 2 : 0,
+      shadowColor: color.withValues(alpha: 0.35),
+      borderRadius: BorderRadius.circular(11),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(11),
+        onTap: onTap,
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+              color: selected ? color : color.withValues(alpha: 0.32),
+              width: selected ? 1.4 : 1,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? Colors.white : color,
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.6,
+                    height: 1.12,
+                    fontWeight: FontWeight.w800,
+                    color: selected ? Colors.white : color,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GoogleMapsPinIcon extends StatelessWidget {
+  final double size;
+
+  const _GoogleMapsPinIcon({this.size = 22});
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size(size, size),
+      painter: _GoogleMapsPinPainter(),
+    );
+  }
+}
+
+class _GoogleMapsPinPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final center = Offset(w * 0.5, h * 0.38);
+    final radius = w * 0.34;
+
+    // Tạo hình ghim Google Maps chuẩn để clip 4 mảng màu
+    final pinPath = Path()
+      ..addOval(Rect.fromCircle(center: center, radius: radius))
+      ..moveTo(center.dx - radius * 0.88, center.dy + radius * 0.45)
+      ..quadraticBezierTo(
+        center.dx - radius * 0.25,
+        h * 0.78,
+        center.dx,
+        h * 0.96,
+      )
+      ..quadraticBezierTo(
+        center.dx + radius * 0.25,
+        h * 0.78,
+        center.dx + radius * 0.88,
+        center.dy + radius * 0.45,
+      )
+      ..close();
+
+    canvas.save();
+    canvas.clipPath(pinPath);
+
+    // 1. Nền xanh lá phần dưới (Google Green #34A853)
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()..color = const Color(0xFF34A853),
+    );
+
+    // 2. Mảng vàng góc trái giữa (Google Yellow #FBBC05)
+    final yellowPath = Path()
+      ..moveTo(0, h * 0.34)
+      ..lineTo(w * 0.52, h * 0.54)
+      ..lineTo(w * 0.36, h * 0.82)
+      ..lineTo(0, h * 0.72)
+      ..close();
+    canvas.drawPath(yellowPath, Paint()..color = const Color(0xFFFBBC05));
+
+    // 3. Mảng đỏ phía trên bên trái (Google Red #EA4335)
+    final redPath = Path()
+      ..moveTo(0, 0)
+      ..lineTo(w * 0.62, 0)
+      ..lineTo(w * 0.38, h * 0.48)
+      ..lineTo(0, h * 0.40)
+      ..close();
+    canvas.drawPath(redPath, Paint()..color = const Color(0xFFEA4335));
+
+    // 4. Mảng xanh dương phía trên bên phải (Google Blue #4285F4)
+    final bluePath = Path()
+      ..moveTo(w * 0.50, 0)
+      ..lineTo(w, 0)
+      ..lineTo(w, h * 0.56)
+      ..lineTo(w * 0.38, h * 0.48)
+      ..close();
+    canvas.drawPath(bluePath, Paint()..color = const Color(0xFF4285F4));
+
+    canvas.restore();
+
+    // 5. Chấm tròn trắng ở giữa ghim
+    canvas.drawCircle(
+      center,
+      radius * 0.44,
+      Paint()..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class _HomeOverviewTab extends StatefulWidget {
-  final VoidCallback onOpenQuarterTab;
+  final VoidCallback onOpenHealthEduTab;
+  final VoidCallback onOpenFoodEntTab;
+  final VoidCallback onOpenShoppingTab;
   final VoidCallback onOpenCommunityTab;
 
   const _HomeOverviewTab({
-    required this.onOpenQuarterTab,
+    required this.onOpenHealthEduTab,
+    required this.onOpenFoodEntTab,
+    required this.onOpenShoppingTab,
     required this.onOpenCommunityTab,
   });
 
@@ -291,30 +518,30 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
 
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 22),
       children: [
         // Thanh tóm tắt ngắn gọn 1 dòng về Phường Linh Xuân
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
             color: const Color(0xFFE3F2FD),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: const Row(
             children: [
               Icon(
                 Icons.location_on_rounded,
-                size: 18,
+                size: 17,
                 color: Color(0xFF1565C0),
               ),
-              SizedBox(width: 8),
+              SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'Phường Linh Xuân • ${WardInfoData.areaDisplay} • ${WardInfoData.populationDisplay} • 18 KP',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.8,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF0D47A1),
                   ),
@@ -325,70 +552,149 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
         ),
         const SizedBox(height: 10),
 
-        // Tab ngang nhỏ bấm vào bung nội dung: Giới thiệu Phường Linh Xuân
-        _ExpandableSlimTab(
-          icon: Icons.menu_book_rounded,
-          color: const Color(0xFF00897B),
-          title: 'Giới thiệu Phường Linh Xuân',
-          subtitle: 'Thành lập 01/7/2025 • 63 → 18 khu phố • Trụ sở',
-          expanded: _introExpanded,
-          onToggle: () => setState(() => _introExpanded = !_introExpanded),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                WardInfoData.overviewParagraph1,
-                style: TextStyle(fontSize: 13.8, height: 1.48),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                WardInfoData.overviewParagraph2,
-                style: TextStyle(fontSize: 13.8, height: 1.48),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Trụ sở: ${WardInfoData.headquartersAddress}',
-                style: TextStyle(
-                  fontSize: 13.2,
-                  height: 1.4,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF1565C0),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const WardIntroScreen(),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.open_in_new_rounded, size: 17),
-                      label: const Text('Xem chi tiết 18 KP'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  OutlinedButton.icon(
-                    onPressed: () => _openDirections(
-                      context,
-                      WardInfoData.headquartersLatitude,
-                      WardInfoData.headquartersLongitude,
-                    ),
-                    icon: const Icon(Icons.directions_rounded, size: 17),
-                    label: const Text('Chỉ đường'),
-                  ),
-                ],
-              ),
-            ],
+        // Nhóm 1: Hành chính & Địa bàn 18 Khu phố (gộp tab Khu phố vào Trang chủ, dạng lưới 2 cột gọn)
+        const Padding(
+          padding: EdgeInsets.only(left: 2, bottom: 6),
+          child: Text(
+            'Hành chính & Địa bàn 18 Khu phố',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF374151),
+            ),
           ),
         ),
-        const SizedBox(height: 8),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+          childAspectRatio: 1.98,
+          children: [
+            _CompactGridTile(
+              icon: Icons.location_city_rounded,
+              color: const Color(0xFF3949AB),
+              title: '18 Khu phố',
+              subtitle: 'Danh sách & nhân sự',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const QuarterListScreen(),
+                  ),
+                );
+              },
+            ),
+            _CompactGridTile(
+              icon: Icons.map_rounded,
+              color: const Color(0xFF0288D1),
+              title: 'Bản đồ 18 Khu phố',
+              subtitle: 'Ranh giới Linh Xuân',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const QuarterMapScreen()),
+                );
+              },
+            ),
+            _CompactGridTile(
+              icon: Icons.badge_rounded,
+              color: const Color(0xFF2E7D32),
+              title: 'Tra cứu CSKV',
+              subtitle: 'Tìm & gọi nhanh',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const CskvListScreen()),
+                );
+              },
+            ),
+            _CompactGridTile(
+              icon: Icons.account_balance_rounded,
+              color: const Color(0xFF1565C0),
+              title: 'Cơ quan nhà nước',
+              subtitle: 'UBND, Công an...',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const GovernmentPlaceListScreen(),
+                  ),
+                );
+              },
+            ),
+            _CompactGridTile(
+              icon: Icons.local_fire_department_rounded,
+              color: const Color(0xFFE65100),
+              title: 'Trụ nước PCCC',
+              subtitle: 'Bản đồ chữa cháy',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const HydrantMapScreen()),
+                );
+              },
+            ),
+            _CompactGridTile(
+              icon: Icons.phone_in_talk_rounded,
+              color: const Color(0xFFD32F2F),
+              title: 'Trực ban ANTT',
+              subtitle: 'Số gọi khẩn cấp',
+              onTap: () => _showFeedbackSheet(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
 
-        // Tab ngang nhỏ bấm vào bung nội dung: Tra cứu khu phố cũ -> mới
+        // Nhóm 2: Tiện ích đời sống (lối tắt nhanh sang các tab chính)
+        const Padding(
+          padding: EdgeInsets.only(left: 2, bottom: 6),
+          child: Text(
+            'Tiện ích đời sống & Cộng đồng',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF374151),
+            ),
+          ),
+        ),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+          childAspectRatio: 1.98,
+          children: [
+            _CompactGridTile(
+              icon: Icons.local_hospital_rounded,
+              color: const Color(0xFF00897B),
+              title: 'Sức khỏe - Giáo dục',
+              subtitle: 'Bệnh viện, thuốc, trường',
+              onTap: widget.onOpenHealthEduTab,
+            ),
+            _CompactGridTile(
+              icon: Icons.restaurant_rounded,
+              color: const Color(0xFFE65100),
+              title: 'Ăn uống - Giải trí',
+              subtitle: 'Quán ăn, cafe, karaoke',
+              onTap: widget.onOpenFoodEntTab,
+            ),
+            _CompactGridTile(
+              icon: Icons.shopping_bag_rounded,
+              color: const Color(0xFFC2185B),
+              title: 'Mua sắm',
+              subtitle: 'Chợ, siêu thị, tạp hóa',
+              onTap: widget.onOpenShoppingTab,
+            ),
+            _CompactGridTile(
+              icon: Icons.forum_rounded,
+              color: const Color(0xFF6A1B9A),
+              title: 'Thông tin trong phường',
+              subtitle: 'Phòng trọ, rao vặt...',
+              onTap: widget.onOpenCommunityTab,
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+
+        // Tab ngang thu gọn: Tra cứu khu phố cũ -> mới
         _ExpandableSlimTab(
           icon: Icons.swap_horiz_rounded,
           color: const Color(0xFF1976D2),
@@ -498,83 +804,156 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
         ),
         const SizedBox(height: 8),
 
-        // Các thanh tab ngang nhỏ gọn cho từng chức năng chính
-        _SlimActionTab(
-          icon: Icons.forum_rounded,
-          color: const Color(0xFF1976D2),
-          title: 'Thông tin trong phường',
-          subtitle: 'Đăng & xem tin phòng trọ, bán nhà, rao vặt',
-          onTap: widget.onOpenCommunityTab,
-        ),
-        const SizedBox(height: 8),
-        _SlimActionTab(
-          icon: Icons.location_city_rounded,
-          color: const Color(0xFF3949AB),
-          title: 'Danh sách 18 Khu phố',
-          subtitle: 'Chạm từng khu phố để xem bản đồ & nhân sự',
-          onTap: widget.onOpenQuarterTab,
-        ),
-        const SizedBox(height: 8),
-        _SlimActionTab(
-          icon: Icons.map_rounded,
-          color: const Color(0xFF0288D1),
-          title: 'Bản đồ 18 Khu phố',
-          subtitle: 'Xem toàn bộ ranh giới 18 khu phố Linh Xuân',
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const QuarterMapScreen()),
-            );
-          },
-        ),
-        const SizedBox(height: 8),
-        _SlimActionTab(
-          icon: Icons.badge_rounded,
-          color: const Color(0xFF2E7D32),
-          title: 'Tra cứu CSKV',
-          subtitle: 'Tìm tên, khu phố phụ trách & gọi nhanh',
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const CskvListScreen()),
-            );
-          },
-        ),
-        const SizedBox(height: 8),
-        _SlimActionTab(
-          icon: Icons.account_balance_rounded,
-          color: const Color(0xFF1565C0),
-          title: 'Cơ quan nhà nước',
-          subtitle: 'UBND phường, Công an phường & chỉ đường',
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const GovernmentPlaceListScreen(),
+        // Tab ngang thu gọn: Giới thiệu Phường Linh Xuân
+        _ExpandableSlimTab(
+          icon: Icons.menu_book_rounded,
+          color: const Color(0xFF00897B),
+          title: 'Giới thiệu Phường Linh Xuân',
+          subtitle: 'Thành lập 01/7/2025 • 63 → 18 khu phố • Trụ sở',
+          expanded: _introExpanded,
+          onToggle: () => setState(() => _introExpanded = !_introExpanded),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                WardInfoData.overviewParagraph1,
+                style: TextStyle(fontSize: 13.8, height: 1.48),
               ),
-            );
-          },
+              const SizedBox(height: 8),
+              const Text(
+                WardInfoData.overviewParagraph2,
+                style: TextStyle(fontSize: 13.8, height: 1.48),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Trụ sở: ${WardInfoData.headquartersAddress}',
+                style: TextStyle(
+                  fontSize: 13.2,
+                  height: 1.4,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1565C0),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const WardIntroScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.open_in_new_rounded, size: 17),
+                      label: const Text('Xem chi tiết 18 KP'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => _openDirections(
+                      context,
+                      WardInfoData.headquartersLatitude,
+                      WardInfoData.headquartersLongitude,
+                    ),
+                    icon: const Icon(Icons.directions_rounded, size: 17),
+                    label: const Text('Chỉ đường'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
-        _SlimActionTab(
-          icon: Icons.local_fire_department_rounded,
-          color: const Color(0xFFE65100),
-          title: 'Trụ nước PCCC',
-          subtitle: 'Bản đồ & vị trí trụ nước chữa cháy',
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const HydrantMapScreen()),
-            );
-          },
-        ),
-        const SizedBox(height: 8),
-        _SlimActionTab(
-          icon: Icons.phone_in_talk_rounded,
-          color: const Color(0xFFD32F2F),
-          title: 'Danh bạ trực ban ANTT',
-          subtitle: 'Số điện thoại trực ban công khai & chỉ đường',
-          onTap: () => _showFeedbackSheet(context),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         const GovernmentDisclaimerBanner(compact: true),
       ],
+    );
+  }
+}
+
+class _CompactGridTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _CompactGridTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0A000000),
+              blurRadius: 5,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: color, size: 20),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.2,
+                          height: 1.15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -603,7 +982,7 @@ class _ExpandableSlimTab extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: expanded
               ? color.withValues(alpha: 0.35)
@@ -611,8 +990,8 @@ class _ExpandableSlimTab extends StatelessWidget {
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0C000000),
-            blurRadius: 6,
+            color: Color(0x0A000000),
+            blurRadius: 5,
             offset: Offset(0, 2),
           ),
         ],
@@ -620,22 +999,22 @@ class _ExpandableSlimTab extends StatelessWidget {
       child: Column(
         children: [
           InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(icon, color: color, size: 21),
+                    child: Icon(icon, color: color, size: 19),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -645,7 +1024,7 @@ class _ExpandableSlimTab extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -655,7 +1034,7 @@ class _ExpandableSlimTab extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 12.2,
+                            fontSize: 11.8,
                             color: Colors.black54,
                           ),
                         ),
@@ -674,103 +1053,13 @@ class _ExpandableSlimTab extends StatelessWidget {
             ),
           ),
           if (expanded) ...[
-            const Divider(height: 1, indent: 14, endIndent: 14),
+            const Divider(height: 1, indent: 12, endIndent: 12),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: child,
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _SlimActionTab extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _SlimActionTab({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0C000000),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(icon, color: color, size: 21),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.2,
-                          color: Colors.black54,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Colors.black38,
-                  size: 22,
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

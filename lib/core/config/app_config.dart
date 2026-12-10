@@ -17,7 +17,7 @@ class AppConfig {
   static const String englishName = 'Linh Xuân Info';
   static const String slogan =
       'Cẩm nang tra cứu địa bàn & tiện ích cộng đồng độc lập';
-  static const String version = '1.2.1';
+  static const String version = '1.3.0';
 
   static const String developerName = 'Nguyễn Đắc Đạt';
   static const String supportEmail = 'dodacnhadat2024@gmail.com';
@@ -40,28 +40,22 @@ class AppConfig {
 
   static const List<OfficialSourceItem> officialSources = [
     OfficialSourceItem(
-      title: 'Cổng thông tin điện tử Bộ Tư pháp — Văn bản quy phạm pháp luật',
+      title: 'Trang thông tin điện tử Phường Linh Xuân (TP. Hồ Chí Minh)',
       description:
-          'Hệ thống văn bản pháp luật và Nghị quyết sắp xếp các đơn vị hành chính cấp xã thuộc TP. Hồ Chí Minh.',
-      url: 'https://moj.gov.vn',
+          'Thông tin hành chính, địa chỉ trụ sở (1262 Kha Vạn Cân), khu phố và danh bạ công khai tại phường Linh Xuân.',
+      url: 'https://phuonglinhxuan.gov.vn/',
     ),
     OfficialSourceItem(
       title: 'Cổng thông tin điện tử Thành phố Hồ Chí Minh',
       description:
-          'Thông tin hành chính, địa giới, tổ chức khu phố và danh mục cơ quan hành chính tại TP. Hồ Chí Minh.',
-      url: 'https://hochiminhcity.gov.vn',
+          'Thông tin hành chính, sắp xếp đơn vị hành chính, khu phố và danh mục cơ quan nhà nước tại TP. Hồ Chí Minh.',
+      url: 'https://hochiminhcity.gov.vn/',
     ),
     OfficialSourceItem(
-      title: 'Cổng thông tin điện tử Công an TP. Hồ Chí Minh',
+      title: 'Cổng thông tin điện tử Chính phủ nước CHXHCN Việt Nam',
       description:
-          'Thông tin tuyên truyền an ninh trật tự và danh bạ trực ban công khai trên địa bàn thành phố.',
-      url: 'https://catphcm.bocongan.gov.vn',
-    ),
-    OfficialSourceItem(
-      title: 'Cục Cảnh sát PCCC và CNCH — Bộ Công an',
-      description:
-          'Thông tin hướng dẫn an toàn phòng cháy chữa cháy và cứu nạn cứu hộ.',
-      url: 'https://canhsatpccc.gov.vn',
+          'Văn bản quy phạm pháp luật, Nghị quyết sắp xếp đơn vị hành chính cấp xã và hướng dẫn an toàn PCCC, ANTT.',
+      url: 'https://chinhphu.vn/',
     ),
   ];
 }
