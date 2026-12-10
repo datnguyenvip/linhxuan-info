@@ -99,9 +99,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             icon: const Icon(Icons.info_outline_rounded, size: 24),
           ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(104),
-          child: Container(
+      ),
+      body: Column(
+        children: [
+          Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             decoration: const BoxDecoration(
@@ -111,91 +112,100 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _NavGridButton(
-                        icon: Icons.home_rounded,
-                        label: 'Trang chủ',
-                        color: const Color(0xFF1565C0),
-                        selected: _selectedIndex == 0,
-                        onTap: () => _selectTab(0),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _NavGridButton(
+                          icon: Icons.home_rounded,
+                          label: 'Trang chủ',
+                          color: const Color(0xFF1565C0),
+                          selected: _selectedIndex == 0,
+                          onTap: () => _selectTab(0),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: _NavGridButton(
-                        icon: Icons.local_hospital_rounded,
-                        label: 'Sức khỏe -\nGiáo dục',
-                        color: const Color(0xFF00897B),
-                        selected: _selectedIndex == 1,
-                        onTap: () => _selectTab(1),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: _NavGridButton(
+                          icon: Icons.local_hospital_rounded,
+                          label: 'Sức khỏe -\nGiáo dục',
+                          color: const Color(0xFF00897B),
+                          selected: _selectedIndex == 1,
+                          onTap: () => _selectTab(1),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: _NavGridButton(
-                        icon: Icons.restaurant_rounded,
-                        label: 'Ăn uống -\nGiải trí',
-                        color: const Color(0xFFE65100),
-                        selected: _selectedIndex == 2,
-                        onTap: () => _selectTab(2),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: _NavGridButton(
+                          icon: Icons.restaurant_rounded,
+                          label: 'Ăn uống -\nGiải trí',
+                          color: const Color(0xFFE65100),
+                          selected: _selectedIndex == 2,
+                          onTap: () => _selectTab(2),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 7),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _NavGridButton(
-                        icon: Icons.shopping_bag_rounded,
-                        label: 'Mua sắm',
-                        color: const Color(0xFFC2185B),
-                        selected: _selectedIndex == 3,
-                        onTap: () => _selectTab(3),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _NavGridButton(
+                          icon: Icons.shopping_bag_rounded,
+                          label: 'Mua sắm',
+                          color: const Color(0xFFC2185B),
+                          selected: _selectedIndex == 3,
+                          onTap: () => _selectTab(3),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: _NavGridButton(
-                        icon: Icons.forum_rounded,
-                        label: 'Thông tin trong phường',
-                        color: const Color(0xFF6A1B9A),
-                        selected: _selectedIndex == 4,
-                        onTap: () => _selectTab(4),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: _NavGridButton(
+                          icon: Icons.forum_rounded,
+                          label: 'Thông tin trong phường',
+                          color: const Color(0xFF6A1B9A),
+                          selected: _selectedIndex == 4,
+                          onTap: () => _selectTab(4),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-        ),
-      ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          _HomeOverviewTab(
-            onOpenHealthEduTab: () => _selectTab(1),
-            onOpenFoodEntTab: () => _selectTab(2),
-            onOpenShoppingTab: () => _selectTab(3),
-            onOpenCommunityTab: () => _selectTab(4),
+          Expanded(
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: [
+                _HomeOverviewTab(
+                  onOpenHealthEduTab: () => _selectTab(1),
+                  onOpenFoodEntTab: () => _selectTab(2),
+                  onOpenShoppingTab: () => _selectTab(3),
+                  onOpenCommunityTab: () => _selectTab(4),
+                ),
+                const FoodEntertainmentScreen(
+                  section: PlaceSection.healthEducation,
+                  showAppBar: false,
+                ),
+                const FoodEntertainmentScreen(
+                  section: PlaceSection.foodEntertainment,
+                  showAppBar: false,
+                ),
+                const FoodEntertainmentScreen(
+                  section: PlaceSection.shopping,
+                  showAppBar: false,
+                ),
+                const WardPostsScreen(showAppBar: false),
+              ],
+            ),
           ),
-          const FoodEntertainmentScreen(
-            section: PlaceSection.healthEducation,
-            showAppBar: false,
-          ),
-          const FoodEntertainmentScreen(
-            section: PlaceSection.foodEntertainment,
-            showAppBar: false,
-          ),
-          const FoodEntertainmentScreen(
-            section: PlaceSection.shopping,
-            showAppBar: false,
-          ),
-          const WardPostsScreen(showAppBar: false),
         ],
       ),
     );
@@ -228,8 +238,8 @@ class _NavGridButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(11),
         onTap: onTap,
         child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          constraints: const BoxConstraints(minHeight: 42),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(11),
             border: Border.all(
@@ -245,7 +255,7 @@ class _NavGridButton extends StatelessWidget {
                 size: 16,
                 color: selected ? Colors.white : color,
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   label,
@@ -253,8 +263,8 @@ class _NavGridButton extends StatelessWidget {
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.6,
-                    height: 1.12,
+                    fontSize: 11.8,
+                    height: 1.18,
                     fontWeight: FontWeight.w800,
                     color: selected ? Colors.white : color,
                   ),
@@ -537,11 +547,12 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
               SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Phường Linh Xuân • ${WardInfoData.areaDisplay} • ${WardInfoData.populationDisplay} • 18 KP',
-                  maxLines: 1,
+                  'Phường Linh Xuân • ${WardInfoData.areaDisplay} • ${WardInfoData.populationDisplay} • 18 Khu phố',
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12.2,
+                    height: 1.25,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF0D47A1),
                   ),
@@ -564,14 +575,8 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
             ),
           ),
         ),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: 1.98,
-          children: [
+        _TwoColumnTileGrid(
+          tiles: [
             _CompactGridTile(
               icon: Icons.location_city_rounded,
               color: const Color(0xFF3949AB),
@@ -654,14 +659,8 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
             ),
           ),
         ),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: 1.98,
-          children: [
+        _TwoColumnTileGrid(
+          tiles: [
             _CompactGridTile(
               icon: Icons.local_hospital_rounded,
               color: const Color(0xFF00897B),
@@ -872,6 +871,37 @@ class _HomeOverviewTabState extends State<_HomeOverviewTab> {
   }
 }
 
+class _TwoColumnTileGrid extends StatelessWidget {
+  final List<Widget> tiles;
+
+  const _TwoColumnTileGrid({required this.tiles});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < tiles.length; i += 2) {
+      if (i > 0) rows.add(const SizedBox(height: 8));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: tiles[i]),
+              const SizedBox(width: 8),
+              Expanded(
+                child: i + 1 < tiles.length
+                    ? tiles[i + 1]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
+  }
+}
+
 class _CompactGridTile extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -908,7 +938,7 @@ class _CompactGridTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Row(
               children: [
                 Container(
@@ -932,17 +962,18 @@ class _CompactGridTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 13.2,
-                          height: 1.15,
+                          height: 1.18,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
                         subtitle,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 11.2,
+                          height: 1.2,
                           color: Colors.black54,
                         ),
                       ),
