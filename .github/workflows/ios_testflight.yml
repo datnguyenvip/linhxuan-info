@@ -2,6 +2,9 @@ name: Build & Upload iOS TestFlight
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - "v*"
 
 jobs:
   ios-testflight:
@@ -33,42 +36,201 @@ jobs:
             exit 1
           fi
 
-      - name: Install Apple signing certificate & provisioning profile
+      - name: Install Apple Distribution certificate & App Store provisioning profile
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
           PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROVISIONING_PROFILE_NAME: ${{ secrets.PROVISIONING_PROFILE_NAME }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
         run: |
-          CERTIFICATE_PATH=$RUNNER_TEMP/build_certificate.p12
-          PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
-          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+          set -euo pipefail
 
-          echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o "$CERTIFICATE_PATH"
-          echo -n "$PROVISIONING_PROFILE_BASE64" | base64 --decode -o "$PP_PATH"
+          if [ -z "$BUILD_CERTIFICATE_BASE64" ] || [ -z "$P12_PASSWORD" ]; then
+            echo "::error::Thiếu GitHub Secret BUILD_CERTIFICATE_BASE64 hoặc P12_PASSWORD (chứng chỉ Apple Distribution .p12)."
+            exit 1
+          fi
 
-          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          if [ -z "$PROVISIONING_PROFILE_BASE64" ] && { [ -z "$ASC_API_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_API_KEY_BASE64" ]; }; then
+            echo "::error::Thiếu cấu hình Provisioning Profile cho iOS! Vui lòng thêm 1 trong 2 bộ GitHub Secrets sau tại Settings -> Secrets and variables -> Actions:"
+            echo "::error::  Cách A (Khuyên dùng - tự tạo Profile & tự đẩy lên TestFlight): thêm ASC_API_KEY_ID, ASC_ISSUER_ID, ASC_API_KEY_BASE64."
+            echo "::error::  Cách B (Thủ công): thêm PROVISIONING_PROFILE_BASE64 (file App Store .mobileprovision mã hóa Base64)."
+            exit 1
+          fi
+
+          CERTIFICATE_PATH="$RUNNER_TEMP/build_certificate.p12"
+          PP_PATH="$RUNNER_TEMP/build_pp.mobileprovision"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          RESOLVED_KEYCHAIN_PW="${KEYCHAIN_PASSWORD:-$(openssl rand -hex 16)}"
+
+          echo "$BUILD_CERTIFICATE_BASE64" | tr -d ' \n\r\t' | base64 --decode > "$CERTIFICATE_PATH"
+
+          security create-keychain -p "$RESOLVED_KEYCHAIN_PW" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$RESOLVED_KEYCHAIN_PW" "$KEYCHAIN_PATH"
 
           security import "$CERTIFICATE_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
-          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$RESOLVED_KEYCHAIN_PW" "$KEYCHAIN_PATH"
 
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          cp "$PP_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/
+          EXISTING_KEYCHAINS=$(security list-keychains -d user | tr -d '"' | tr '\n' ' ')
+          # shellcheck disable=SC2086
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $EXISTING_KEYCHAINS
+          security default-keychain -s "$KEYCHAIN_PATH"
+
+          echo "=== Code signing identities in keychain ==="
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+          if [ -n "$PROVISIONING_PROFILE_BASE64" ]; then
+            echo "Using PROVISIONING_PROFILE_BASE64 from GitHub Secrets..."
+            echo "$PROVISIONING_PROFILE_BASE64" | tr -d ' \n\r\t' | base64 --decode > "$PP_PATH"
+          else
+            echo "Fetching / auto-creating IOS_APP_STORE provisioning profile via App Store Connect API..."
+            CERT_DER_B64=$(openssl pkcs12 -in "$CERTIFICATE_PATH" -passin env:P12_PASSWORD -clcerts -nokeys 2>/dev/null | openssl x509 -outform DER | base64 | tr -d '\n\r ')
+            export CERT_DER_B64
+            export PP_PATH
+            pip3 install --quiet pyjwt cryptography requests
+            python3 - <<'PYEOF'
+          import base64
+          import os
+          import sys
+          import time
+          import jwt
+          import requests
+
+          key_id = os.environ["ASC_API_KEY_ID"].strip()
+          issuer_id = os.environ["ASC_ISSUER_ID"].strip()
+          private_key = base64.b64decode(os.environ["ASC_API_KEY_BASE64"].strip()).decode("utf-8")
+          local_cert_b64 = os.environ.get("CERT_DER_B64", "").strip()
+          pp_path = os.environ["PP_PATH"]
+          bundle_identifier = "vn.dodacdat.linhxuansmartmap"
+
+          now = int(time.time())
+          token = jwt.encode(
+              {"iss": issuer_id, "iat": now - 30, "exp": now + 900, "aud": "appstoreconnect-v1"},
+              private_key,
+              algorithm="ES256",
+              headers={"kid": key_id, "typ": "JWT"},
+          )
+          headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+          base_url = "https://api.appstoreconnect.apple.com/v1"
+
+          r = requests.get(f"{base_url}/bundleIds", params={"filter[identifier]": bundle_identifier}, headers=headers, timeout=30)
+          r.raise_for_status()
+          bundles = [b for b in r.json().get("data", []) if b["attributes"]["identifier"] == bundle_identifier]
+          if not bundles:
+              sys.exit(f"Bundle ID {bundle_identifier} not found in App Store Connect.")
+          bundle_id_res = bundles[0]["id"]
+
+          r = requests.get(f"{base_url}/certificates", params={"limit": 200}, headers=headers, timeout=30)
+          r.raise_for_status()
+          all_certs = r.json().get("data", [])
+          matching_cert_ids = [
+              c["id"]
+              for c in all_certs
+              if c["attributes"].get("certificateContent", "").replace("\n", "").replace("\r", "").strip() == local_cert_b64
+          ]
+          if not matching_cert_ids:
+              matching_cert_ids = [
+                  c["id"]
+                  for c in all_certs
+                  if c["attributes"].get("certificateType") in ("DISTRIBUTION", "IOS_DISTRIBUTION")
+              ]
+          if not matching_cert_ids:
+              sys.exit("No Apple Distribution certificate found in App Store Connect matching BUILD_CERTIFICATE_BASE64.")
+
+          r = requests.get(
+              f"{base_url}/profiles",
+              params={"filter[profileType]": "IOS_APP_STORE", "include": "bundleId,certificates", "limit": 200},
+              headers=headers,
+              timeout=30,
+          )
+          r.raise_for_status()
+          selected_profile_b64 = None
+          for prof in r.json().get("data", []):
+              attrs = prof.get("attributes", {})
+              if attrs.get("profileState") != "ACTIVE":
+                  continue
+              rel_bundle = prof.get("relationships", {}).get("bundleId", {}).get("data") or {}
+              if rel_bundle.get("id") != bundle_id_res:
+                  continue
+              rel_certs = [c["id"] for c in prof.get("relationships", {}).get("certificates", {}).get("data", [])]
+              if any(cid in rel_certs for cid in matching_cert_ids):
+                  selected_profile_b64 = attrs.get("profileContent")
+                  print(f"Found active IOS_APP_STORE profile: {attrs.get('name')}")
+                  break
+
+          if not selected_profile_b64:
+              profile_name = f"Linh Xuan Info App Store CI {now}"
+              payload = {
+                  "data": {
+                      "type": "profiles",
+                      "attributes": {"name": profile_name, "profileType": "IOS_APP_STORE"},
+                      "relationships": {
+                          "bundleId": {"data": {"type": "bundleIds", "id": bundle_id_res}},
+                          "certificates": {
+                              "data": [{"type": "certificates", "id": cid} for cid in matching_cert_ids]
+                          },
+                      },
+                  }
+              }
+              cr = requests.post(f"{base_url}/profiles", json=payload, headers=headers, timeout=30)
+              cr.raise_for_status()
+              selected_profile_b64 = cr.json()["data"]["attributes"]["profileContent"]
+              print(f"Auto-created IOS_APP_STORE profile: {profile_name}")
+
+          with open(pp_path, "wb") as f:
+              f.write(base64.b64decode(selected_profile_b64))
+          PYEOF
+          fi
+
+          security cms -D -i "$PP_PATH" > "$RUNNER_TEMP/profile.plist"
+          PP_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" "$RUNNER_TEMP/profile.plist")
+          PP_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/profile.plist")
+          PP_TEAM_ID=$(/usr/libexec/PlistBuddy -c "Print TeamIdentifier:0" "$RUNNER_TEMP/profile.plist")
+
+          RESOLVED_TEAM_ID="${APPLE_TEAM_ID:-$PP_TEAM_ID}"
+          RESOLVED_PP_NAME="${PROVISIONING_PROFILE_NAME:-$PP_NAME}"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PP_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${PP_UUID}.mobileprovision"
+
+          echo "Installed Provisioning Profile: '${RESOLVED_PP_NAME}' (UUID: ${PP_UUID}, Team: ${RESOLVED_TEAM_ID})"
+          echo "RESOLVED_TEAM_ID=${RESOLVED_TEAM_ID}" >> "$GITHUB_ENV"
+          echo "RESOLVED_PP_NAME=${RESOLVED_PP_NAME}" >> "$GITHUB_ENV"
+          echo "RESOLVED_PP_UUID=${PP_UUID}" >> "$GITHUB_ENV"
 
       - name: Flutter pub get & CocoaPods
         run: |
           flutter pub get
           cd ios && pod install && cd ..
 
-      - name: Build signed IPA for App Store / TestFlight
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          PROVISIONING_PROFILE_NAME: ${{ secrets.PROVISIONING_PROFILE_NAME }}
+      - name: Apply manual App Store signing to Xcode Runner target
         run: |
-          cat <<EOF > $RUNNER_TEMP/ExportOptions.plist
+          ruby - <<'RUBYEOF'
+          require 'xcodeproj'
+          project = Xcodeproj::Project.open('ios/Runner.xcodeproj')
+          target = project.targets.find { |t| t.name == 'Runner' }
+          raise 'Runner target not found in ios/Runner.xcodeproj' unless target
+
+          target.build_configurations.each do |config|
+            next unless ['Release', 'Profile'].include?(config.name)
+            config.build_settings['CODE_SIGN_STYLE'] = 'Manual'
+            config.build_settings['DEVELOPMENT_TEAM'] = ENV.fetch('RESOLVED_TEAM_ID')
+            config.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV.fetch('RESOLVED_PP_NAME')
+            config.build_settings['CODE_SIGN_IDENTITY'] = 'Apple Distribution'
+            config.build_settings['CODE_SIGN_IDENTITY[sdk=iphoneos*]'] = 'Apple Distribution'
+          end
+          project.save
+          puts "Configured Manual Signing on Runner target (Team: #{ENV['RESOLVED_TEAM_ID']}, Profile: #{ENV['RESOLVED_PP_NAME']})"
+          RUBYEOF
+
+      - name: Build signed IPA for App Store / TestFlight
+        run: |
+          cat <<EOF > "$RUNNER_TEMP/ExportOptions.plist"
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -77,18 +239,20 @@ jobs:
             <string>app-store-connect</string>
             <key>signingStyle</key>
             <string>manual</string>
+            <key>signingCertificate</key>
+            <string>Apple Distribution</string>
             <key>teamID</key>
-            <string>${APPLE_TEAM_ID}</string>
+            <string>${RESOLVED_TEAM_ID}</string>
             <key>provisioningProfiles</key>
             <dict>
               <key>vn.dodacdat.linhxuansmartmap</key>
-              <string>${PROVISIONING_PROFILE_NAME}</string>
+              <string>${RESOLVED_PP_NAME}</string>
             </dict>
           </dict>
           </plist>
           EOF
 
-          flutter build ipa --release --export-options-plist=$RUNNER_TEMP/ExportOptions.plist
+          flutter build ipa --release --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
 
       - name: Upload IPA artifact to GitHub Actions
         uses: actions/upload-artifact@v4
@@ -104,7 +268,7 @@ jobs:
         run: |
           if [ -n "$ASC_API_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_API_KEY_BASE64" ]; then
             mkdir -p ~/.appstoreconnect/private_keys
-            echo -n "$ASC_API_KEY_BASE64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${ASC_API_KEY_ID}.p8
+            echo "$ASC_API_KEY_BASE64" | tr -d ' \n\r\t' | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${ASC_API_KEY_ID}.p8
             IPA_FILE=$(ls build/ios/ipa/*.ipa | head -n 1)
             xcrun altool --upload-app --type ios -f "$IPA_FILE" --apiKey "$ASC_API_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           else

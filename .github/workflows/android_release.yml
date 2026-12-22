@@ -1,0 +1,90 @@
+name: Build Android Release (AAB & APK)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  android-release:
+    name: Build Google Play AAB & Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies & run tests
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+
+      - name: Configure Android Release Keystore (if configured in Secrets)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            if [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+              echo "::error::Đã có ANDROID_KEYSTORE_BASE64 nhưng thiếu ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS hoặc ANDROID_KEY_PASSWORD."
+              exit 1
+            fi
+            KEYSTORE_FILE="$RUNNER_TEMP/upload-keystore.jks"
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d ' \n\r\t' | base64 --decode > "$KEYSTORE_FILE"
+            cat <<EOF > android/key.properties
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          storeFile=${KEYSTORE_FILE}
+          EOF
+            echo "SIGNED_WITH_RELEASE_KEY=true" >> "$GITHUB_ENV"
+            echo "Configured release signing from ANDROID_KEYSTORE_BASE64."
+          else
+            echo "::warning::Chưa cấu hình ANDROID_KEYSTORE_BASE64 trong GitHub Secrets. Bản build sẽ dùng chữ ký debug để kiểm thử (không dùng để tải lên Google Play Console)."
+            echo "SIGNED_WITH_RELEASE_KEY=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build Android App Bundle (.aab) & APK (.apk)
+        run: |
+          VERSION_RAW=$(grep '^version:' pubspec.yaml | awk '{print $2}' | tr '+' '-')
+          flutter build appbundle --release
+          flutter build apk --release
+
+          mkdir -p dist
+          cp build/app/outputs/bundle/release/app-release.aab "dist/LinhXuanInfo-v${VERSION_RAW}.aab"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/LinhXuanInfo-v${VERSION_RAW}.apk"
+
+          {
+            echo "## Kết quả đóng gói Android (\`v${VERSION_RAW}\`)"
+            echo "- **Gói Google Play (\`.aab\`):** \`LinhXuanInfo-v${VERSION_RAW}.aab\`"
+            echo "- **Gói cài trực tiếp (\`.apk\`):** \`LinhXuanInfo-v${VERSION_RAW}.apk\`"
+            if [ "${SIGNED_WITH_RELEASE_KEY}" = "true" ]; then
+              echo "- **Chữ ký phát hành (Upload Keystore):** ✅ Đã ký chuẩn phát hành Google Play Console"
+            else
+              echo "- **Chữ ký phát hành (Upload Keystore):** ⚠️ Chưa có \`ANDROID_KEYSTORE_BASE64\` (đang ký debug — cần thêm 4 secret \`ANDROID_KEYSTORE_BASE64\`, \`ANDROID_KEYSTORE_PASSWORD\`, \`ANDROID_KEY_ALIAS\`, \`ANDROID_KEY_PASSWORD\` để nộp Google Play)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Android Release Artifacts (.aab & .apk)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinhXuanInfo-Android-Release
+          path: dist/*
