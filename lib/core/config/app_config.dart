@@ -17,10 +17,21 @@ class AppConfig {
   static const String englishName = 'Linh Xuân Info';
   static const String slogan =
       'Cẩm nang tra cứu địa bàn & tiện ích cộng đồng độc lập';
-  static const String version = '1.3.0';
+  static const String version = '1.3.1';
 
   static const String developerName = 'Nguyễn Đắc Đạt';
   static const String supportEmail = 'dodacnhadat2024@gmail.com';
+
+  static const String iosAppStoreId = '6840576056';
+  static const String androidPackageId = 'vn.dodacdat.linhxuansmartmap';
+  static const String landingPageUrl =
+      'https://datnguyenvip.github.io/linh-xuan-smart-map.html';
+  static const String smartDownloadUrl =
+      'https://datnguyenvip.github.io/linh-xuan-smart-map.html?go=1';
+  static const String googlePlayUrl =
+      'https://play.google.com/store/apps/details?id=$androidPackageId';
+  static const String appStoreReviewUrl =
+      'https://apps.apple.com/vn/app/id$iosAppStoreId?action=write-review';
 
   /// URL Chính sách quyền riêng tư công khai dùng trên Google Play Console & trong ứng dụng.
   static const String privacyPolicyUrl =

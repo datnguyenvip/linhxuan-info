@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../models/quarter.dart';
 import '../../../../models/ward_info.dart';
+import '../../../../services/app_review_service.dart';
 import '../../../../services/quarter_service.dart';
 import 'quarter_detail_screen.dart';
 import 'quarter_map_screen.dart';
@@ -224,6 +227,7 @@ class _QuarterListScreenState extends State<QuarterListScreen> {
                     onTap: mappedQuarter == null
                         ? null
                         : () {
+                            unawaited(AppReviewService.recordPositiveAction());
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => QuarterDetailScreen(
