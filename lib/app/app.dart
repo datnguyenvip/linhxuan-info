@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import '../features/splash/presentation/screens/splash_screen.dart';
 
 class LinhXuanApp extends StatelessWidget {
@@ -9,6 +10,16 @@ class LinhXuanApp extends StatelessWidget {
     return MaterialApp(
       title: 'Linh Xuân Info',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('vi', 'VN'),
+      supportedLocales: const [
+        Locale('vi', 'VN'),
+        Locale('en', 'US'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, child) {
         final mediaQuery = MediaQuery.of(context);
         return MediaQuery(

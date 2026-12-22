@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../models/food_entertainment_place.dart';
+import '../../../../services/app_review_service.dart';
 import '../../../../services/food_entertainment_service.dart';
 
 enum _AreaFilter {
@@ -124,7 +127,9 @@ class _FoodEntertainmentScreenState extends State<FoodEntertainmentScreen> {
       mapsUri,
       mode: LaunchMode.externalApplication,
     );
-    if (!opened && context.mounted) {
+    if (opened) {
+      unawaited(AppReviewService.recordPositiveAction());
+    } else if (context.mounted) {
       _showMessage(context, 'Không thể mở Google Maps.');
     }
   }
@@ -182,6 +187,7 @@ class _FoodEntertainmentScreenState extends State<FoodEntertainmentScreen> {
     );
     if (submitted == true && mounted) {
       _showMessage(context, 'Cảm ơn bạn đã gửi đánh giá / phản ánh!');
+      unawaited(AppReviewService.recordPositiveAction());
     }
   }
 

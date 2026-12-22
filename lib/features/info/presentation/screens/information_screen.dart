@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../models/ward_info.dart';
+import '../../../../services/app_review_service.dart';
 import '../../../admin/presentation/screens/admin_login_screen.dart';
 import '../widgets/government_disclaimer_banner.dart';
 import 'legal_policies_screen.dart';
@@ -28,6 +30,37 @@ class InformationScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => LegalPoliciesScreen(initialSection: section),
+      ),
+    );
+  }
+
+  Future<void> _rateApp(BuildContext context) async {
+    final opened = await AppReviewService.openStoreReview();
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Không thể mở kho ứng dụng lúc này. Vui lòng thử lại sau.'),
+          ),
+        );
+    }
+  }
+
+  Future<void> _shareApp(BuildContext context) async {
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    await SharePlus.instance.share(
+      ShareParams(
+        subject: 'Linh Xuân Info — Bản đồ 18 Khu phố & 4.000+ Tiện ích',
+        text:
+            'Mời bạn dùng thử ứng dụng Linh Xuân Info (miễn phí, không quảng cáo): '
+            'tra cứu đổi 63 → 18 khu phố mới, 4.000+ quán ăn & tiện ích quanh 5 km, '
+            'danh bạ CSKV và phòng trọ – việc làm tại Phường Linh Xuân.\n'
+            'Tải ngay (Android & iOS): ${AppConfig.smartDownloadUrl}',
+        sharePositionOrigin: origin,
       ),
     );
   }
@@ -172,6 +205,59 @@ class InformationScreen extends StatelessWidget {
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => _openLegal(context, LegalSection.ugcTerms),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          elevation: 0,
+          child: Column(
+            children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 6,
+                ),
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFFFF8E1),
+                  child: Icon(
+                    Icons.star_rate_rounded,
+                    color: Color(0xFFF59E0B),
+                  ),
+                ),
+                title: const Text(
+                  'Đánh giá ứng dụng',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text(
+                  'Ủng hộ Linh Xuân Info bằng một đánh giá trên Google Play / App Store',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _rateApp(context),
+              ),
+              const Divider(height: 1, indent: 18, endIndent: 18),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 6,
+                ),
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFE0F7FA),
+                  child: Icon(
+                    Icons.share_rounded,
+                    color: Color(0xFF00838F),
+                  ),
+                ),
+                title: const Text(
+                  'Chia sẻ Linh Xuân Info',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text(
+                  'Gửi link tải chung (Android & iOS) cho người thân, hàng xóm',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _shareApp(context),
               ),
             ],
           ),
