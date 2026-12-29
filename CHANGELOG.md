@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2+11 (2026-12-29)
+- Khắc phục cảnh báo CH Play (*Misleading Claims — Đường liên kết đến nguồn bị hỏng hoặc không truy cập được*): loại bỏ hoàn toàn 2 URL hỏng/chặn IP quốc tế (`catphcm.bocongan.gov.vn`, `canhsatpccc.gov.vn`) và đồng bộ 5 nguồn `.gov.vn` / `chinhphu.vn` hoạt động `HTTP 200` + SSL hợp lệ toàn cầu.
+- Gắn `GovernmentDisclaimerBanner` lên đầy đủ các màn hình tra cứu Khu phố & Trụ nước PCCC, bổ sung nút mở trang Chính sách quyền riêng tư (`linh-xuan-privacy-policy.html`) và chú thích song ngữ trên màn hình Quản trị viên.
+- Bổ sung kiểm soát UGC (Đồng ý Quy tắc cộng đồng, Báo cáo vi phạm, Ẩn đánh giá, Chặn người đánh giá) cho mục Đánh giá địa điểm.
+
 ## 1.3.1+10 (2026-12-22)
 - Cấu hình ngôn ngữ gốc Tiếng Việt (`vi`) cho iOS/App Store (`Info.plist`, `project.pbxproj`, `flutter_localizations`).
 - Tích hợp `AppReviewService` (In-App Review tự nhiên từ thao tác hữu ích thứ 3, giãn cách 90 ngày).

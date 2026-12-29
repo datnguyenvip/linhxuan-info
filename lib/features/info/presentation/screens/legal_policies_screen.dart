@@ -221,9 +221,9 @@ class _LegalPoliciesScreenState extends State<LegalPoliciesScreen> {
                     'Người dùng có thể tra cứu bản đồ 18 khu phố, chuyển đổi khu phố cũ → mới, trụ nước PCCC và danh bạ công khai mà không cần tạo tài khoản hay cung cấp thông tin cá nhân.',
               ),
               const _BulletPoint(
-                title: 'Dữ liệu do người dùng chủ động gửi (Bảng tin cộng đồng):',
+                title: 'Dữ liệu do người dùng chủ động gửi (Bảng tin & Đánh giá địa điểm):',
                 body:
-                    'Khi bạn tự nguyện gửi bài tại mục "Thông tin trong phường", ứng dụng sẽ thu thập nội dung bạn nhập gồm: Nội dung bài đăng, Tên hiển thị (tùy chọn), Số điện thoại liên hệ (tùy chọn) và Hình ảnh đính kèm (tùy chọn). Các dữ liệu này được truyền qua kết nối mã hóa HTTPS tới Google Cloud Firestore để Quản trị viên kiểm duyệt trước khi hiển thị công khai trên bảng tin.',
+                    'Khi bạn tự nguyện gửi bài tại mục "Thông tin trong phường" hoặc gửi đánh giá, đề xuất, báo cáo cập nhật địa điểm trong 3 danh bạ tiện ích, ứng dụng sẽ thu thập nội dung bạn nhập gồm: Nội dung bài viết/nhận xét, Tên hiển thị (tùy chọn), Số điện thoại liên hệ (tùy chọn) và Hình ảnh đính kèm (tùy chọn trên bảng tin). Các dữ liệu này được truyền qua kết nối mã hóa HTTPS tới Google Cloud Firestore.',
               ),
               const _BulletPoint(
                 title: 'Quyền truy cập Thiết bị (Máy ảnh & Thư viện ảnh):',
@@ -233,12 +233,12 @@ class _LegalPoliciesScreenState extends State<LegalPoliciesScreen> {
               const _BulletPoint(
                 title: 'Lưu trữ cục bộ trên thiết bị:',
                 body:
-                    'Danh sách bài viết bạn đã ẩn hoặc người đăng bạn đã chặn được lưu cục bộ ngay trên thiết bị của bạn để lọc bảng tin.',
+                    'Danh sách bài viết/đánh giá bạn đã ẩn hoặc người dùng bạn đã chặn được lưu cục bộ ngay trên thiết bị của bạn để lọc nội dung.',
               ),
               const _BulletPoint(
                 title: 'Quyền yêu cầu xóa dữ liệu cá nhân / gỡ bài đăng:',
                 body:
-                    'Bạn có thể yêu cầu gỡ bỏ ngay lập tức bài đăng, hình ảnh hoặc số điện thoại liên hệ đã gửi bất cứ lúc nào bằng nút "Báo cáo / Yêu cầu gỡ" ngay trên bài viết hoặc gửi email trực tiếp cho Quản trị viên.',
+                    'Bạn có thể yêu cầu gỡ bỏ ngay lập tức bài đăng, đánh giá, hình ảnh hoặc số điện thoại liên hệ đã gửi bất cứ lúc nào bằng nút "Báo cáo / Yêu cầu gỡ" ngay trên nội dung hoặc gửi email trực tiếp cho Quản trị viên.',
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -249,6 +249,11 @@ class _LegalPoliciesScreenState extends State<LegalPoliciesScreen> {
                     onPressed: _sendDataDeletionRequest,
                     icon: const Icon(Icons.delete_sweep_rounded, size: 18),
                     label: const Text('Yêu cầu xóa bài đăng / dữ liệu'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => _openUrl(AppConfig.privacyPolicyUrl),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 17),
+                    label: const Text('Mở trang Chính sách bảo mật (Web)'),
                   ),
                 ],
               ),

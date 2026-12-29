@@ -6,6 +6,7 @@ import '../../../../models/quarter.dart';
 import '../../../../models/ward_info.dart';
 import '../../../../services/app_review_service.dart';
 import '../../../../services/quarter_service.dart';
+import '../../../info/presentation/widgets/government_disclaimer_banner.dart';
 import 'quarter_detail_screen.dart';
 import 'quarter_map_screen.dart';
 
@@ -206,6 +207,10 @@ class _QuarterListScreenState extends State<QuarterListScreen> {
 
           return Column(
             children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: GovernmentDisclaimerBanner(compact: true),
+              ),
               _SearchSection(
                 controller: _searchController,
                 query: _query,

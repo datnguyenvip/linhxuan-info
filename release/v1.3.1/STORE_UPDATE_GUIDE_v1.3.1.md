@@ -79,12 +79,11 @@ Linh Xuân Info là ứng dụng tiện ích cộng đồng độc lập do cá 
 
 NGUỒN THÔNG TIN THAM KHẢO CHÍNH THỨC (.GOV.VN):
 Mọi thông tin giới thiệu hành chính, sắp xếp khu phố và hướng dẫn an toàn PCCC trong ứng dụng được tổng hợp từ các cổng thông tin công khai của cơ quan nhà nước:
-- Trang thông tin điện tử Phường Linh Xuân: https://phuonglinhxuan.gov.vn
-- Cổng thông tin điện tử TP. Hồ Chí Minh: https://hochiminhcity.gov.vn
-- Cổng thông tin điện tử Chính phủ: https://chinhphu.vn
-- Cổng thông tin điện tử Bộ Tư pháp: https://moj.gov.vn
-- Cổng thông tin điện tử Công an TP. Hồ Chí Minh: https://catphcm.bocongan.gov.vn
-- Cục Cảnh sát PCCC và CNCH: https://canhsatpccc.gov.vn
+- Cổng thông tin điện tử Phường Linh Xuân: https://phuonglinhxuan.gov.vn/
+- Cổng thông tin điện tử TP. Hồ Chí Minh: https://hochiminhcity.gov.vn/
+- Cổng thông tin điện tử Bộ Công an (ANTT & PCCC): https://bocongan.gov.vn/
+- Cổng thông tin điện tử Bộ Tư pháp: https://moj.gov.vn/
+- Cổng thông tin điện tử Chính phủ: https://chinhphu.vn/
 
 TÍNH NĂNG CHÍNH:
 • Tra cứu chuyển đổi nhanh 63 khu phố cũ sang 18 khu phố mới tại địa bàn Phường Linh Xuân (TP. Hồ Chí Minh).

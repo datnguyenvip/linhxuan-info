@@ -188,4 +188,75 @@ class WardPostModerationService {
 
     return nextState;
   }
+
+  static String authorKeyForReviewName(String reviewerName) {
+    final normalized = reviewerName.trim().toLowerCase();
+    return 'reviewer:${normalized.isEmpty ? 'nguoi dan linh xuan' : normalized}';
+  }
+
+  static bool isReviewVisible({
+    required String reviewId,
+    required String reviewerName,
+    required ModerationState state,
+  }) {
+    if (state.hiddenPostIds.contains('rev:$reviewId')) return false;
+    if (state.blockedAuthorKeys.contains(authorKeyForReviewName(reviewerName))) {
+      return false;
+    }
+    return true;
+  }
+
+  static Future<ModerationState> hideReview(String reviewId) async {
+    final current = await loadState();
+    final next = current.copyWith(
+      hiddenPostIds: {...current.hiddenPostIds, 'rev:$reviewId'},
+    );
+    await _saveState(next);
+    return next;
+  }
+
+  static Future<ModerationState> blockReviewer({
+    required String reviewId,
+    required String reviewerName,
+  }) async {
+    final current = await loadState();
+    final next = current.copyWith(
+      hiddenPostIds: {...current.hiddenPostIds, 'rev:$reviewId'},
+      blockedAuthorKeys: {
+        ...current.blockedAuthorKeys,
+        authorKeyForReviewName(reviewerName),
+      },
+    );
+    await _saveState(next);
+    return next;
+  }
+
+  static Future<ModerationState> reportReview({
+    required String reviewId,
+    required String placeId,
+    required String placeName,
+    required String reviewerName,
+    required String reason,
+  }) async {
+    final nextState = await hideReview(reviewId);
+    try {
+      final rawDetails =
+          '[Báo cáo đánh giá vi phạm - ID:$reviewId - Người gửi:${reviewerName.isEmpty ? "Ẩn danh" : reviewerName}] $reason';
+      final safeDetails = rawDetails.length > 480
+          ? rawDetails.substring(0, 480)
+          : rawDetails;
+      await FirestoreDataService.db.collection('food_reports').add({
+        'placeId': placeId,
+        'placeName': placeName.trim(),
+        'reportType': 'other',
+        'suggestedAddress': '',
+        'suggestedPhone': '',
+        'details': safeDetails,
+        'reporterName': 'Báo cáo UGC',
+        'status': 'pending',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {}
+    return nextState;
+  }
 }

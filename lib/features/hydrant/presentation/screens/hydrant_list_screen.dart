@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../models/hydrant.dart';
 import '../../../../services/hydrant_repository.dart';
+import '../../../info/presentation/widgets/government_disclaimer_banner.dart';
 import 'hydrant_detail_screen.dart';
 
 class HydrantListScreen extends StatefulWidget {
@@ -106,6 +107,10 @@ class _HydrantListScreenState extends State<HydrantListScreen> {
 
           return Column(
             children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: GovernmentDisclaimerBanner(compact: true),
+              ),
               _SearchSection(
                 controller: _searchController,
                 query: _query,
