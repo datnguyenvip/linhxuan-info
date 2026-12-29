@@ -1,4 +1,4 @@
-# Linh Xuân Info (v1.3.1+10)
+# Linh Xuân Info (v1.3.2+11)
 
 Ứng dụng tiện ích cộng đồng độc lập hỗ trợ tra cứu thông tin tham khảo địa bàn **Phường Linh Xuân, Thành phố Hồ Chí Minh** (miễn phí, không quảng cáo, phát hành trên cả **Android** và **iOS**).
 

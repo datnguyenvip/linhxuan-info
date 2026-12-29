@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../models/food_entertainment_place.dart';
 import 'firestore_data_service.dart';
+import 'ward_post_service.dart';
 
 class FoodEntertainmentService {
   FoodEntertainmentService._();
@@ -99,6 +100,13 @@ class FoodEntertainmentService {
     if (!inWard && (distanceKm < 0 || distanceKm > 5)) {
       throw ArgumentError('Khoảng cách lân cận phải nằm trong phạm vi 0 - 5 km.');
     }
+    if (WardPostService.containsProhibitedContent(
+      '$trimmedName $trimmedAddress $note $submittedBy',
+    )) {
+      throw ArgumentError(
+        'Nội dung chứa từ ngữ vi phạm Quy tắc cộng đồng. Vui lòng kiểm tra lại.',
+      );
+    }
 
     await _placesRef.add({
       'name': trimmedName,
@@ -133,6 +141,13 @@ class FoodEntertainmentService {
     }
     if (trimmedComment.length > 800) {
       throw ArgumentError('Nội dung không được vượt quá 800 ký tự.');
+    }
+    if (WardPostService.containsProhibitedContent(
+      '$trimmedComment $reviewerName',
+    )) {
+      throw ArgumentError(
+        'Nhận xét chứa từ ngữ vi phạm Quy tắc cộng đồng. Vui lòng chỉnh sửa lại.',
+      );
     }
 
     await _reviewsRef.add({

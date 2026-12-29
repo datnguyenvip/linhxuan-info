@@ -6,6 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../models/food_entertainment_place.dart';
 import '../../../../services/app_review_service.dart';
 import '../../../../services/food_entertainment_service.dart';
+import '../../../../services/ward_post_moderation_service.dart';
+import '../../../info/presentation/screens/legal_policies_screen.dart';
+
+enum _ReviewMenuAction { report, hide, blockAuthor }
 
 enum _AreaFilter {
   all('Tất cả (≤ 5km)'),
@@ -39,11 +43,19 @@ class _FoodEntertainmentScreenState extends State<FoodEntertainmentScreen> {
   FoodEntertainmentCategory? _selectedCategory;
   _AreaFilter _areaFilter = _AreaFilter.all;
   String _query = '';
+  ModerationState _moderationState = const ModerationState();
 
   @override
   void initState() {
     super.initState();
     _future = FoodEntertainmentService.loadPublicPlaces(section: widget.section);
+    _loadModerationState();
+  }
+
+  Future<void> _loadModerationState() async {
+    final loaded = await WardPostModerationService.loadState();
+    if (!mounted) return;
+    setState(() => _moderationState = loaded);
   }
 
   @override
@@ -185,6 +197,7 @@ class _FoodEntertainmentScreenState extends State<FoodEntertainmentScreen> {
         initialReviews: existingReviews,
       ),
     );
+    await _loadModerationState();
     if (submitted == true && mounted) {
       _showMessage(context, 'Cảm ơn bạn đã gửi đánh giá / phản ánh!');
       unawaited(AppReviewService.recordPositiveAction());
@@ -217,6 +230,13 @@ class _FoodEntertainmentScreenState extends State<FoodEntertainmentScreen> {
             final allReviews = reviewSnap.data ?? const <FoodPlaceReview>[];
             final reviewsByPlace = <String, List<FoodPlaceReview>>{};
             for (final r in allReviews) {
+              if (!WardPostModerationService.isReviewVisible(
+                reviewId: r.id,
+                reviewerName: r.reviewerName,
+                state: _moderationState,
+              )) {
+                continue;
+              }
               reviewsByPlace.putIfAbsent(r.placeId, () => []).add(r);
             }
 
@@ -1131,6 +1151,19 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
   int _rating = 5;
   bool _submitting = false;
   String? _error;
+  ModerationState _moderationState = const ModerationState();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadModeration();
+  }
+
+  Future<void> _loadModeration() async {
+    final state = await WardPostModerationService.loadState();
+    if (!mounted) return;
+    setState(() => _moderationState = state);
+  }
 
   @override
   void dispose() {
@@ -1139,7 +1172,35 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
     super.dispose();
   }
 
+  Future<void> _toggleTerms(bool? value) async {
+    final next = await WardPostModerationService.setAcceptedTerms(
+      value ?? false,
+    );
+    if (!mounted) return;
+    setState(() {
+      _moderationState = next;
+      if (next.acceptedTerms) _error = null;
+    });
+  }
+
+  void _openUgcTerms() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const LegalPoliciesScreen(
+          initialSection: LegalSection.ugcTerms,
+        ),
+      ),
+    );
+  }
+
   Future<void> _submit() async {
+    if (!_moderationState.acceptedTerms) {
+      setState(() {
+        _error =
+            'Vui lòng tích đồng ý Quy tắc cộng đồng trước khi gửi đánh giá.';
+      });
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -1164,6 +1225,118 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
     }
   }
 
+  Future<void> _handleReviewAction(
+    _ReviewMenuAction action,
+    FoodPlaceReview rev,
+  ) async {
+    if (action == _ReviewMenuAction.hide) {
+      final next = await WardPostModerationService.hideReview(rev.id);
+      if (!mounted) return;
+      setState(() => _moderationState = next);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Đã ẩn đánh giá này.')));
+      return;
+    }
+
+    if (action == _ReviewMenuAction.blockAuthor) {
+      final displayAuthor = rev.reviewerName.trim().isEmpty
+          ? 'Người dân Linh Xuân'
+          : rev.reviewerName.trim();
+      final next = await WardPostModerationService.blockReviewer(
+        reviewId: rev.id,
+        reviewerName: rev.reviewerName,
+      );
+      if (!mounted) return;
+      setState(() => _moderationState = next);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('Đã chặn đánh giá từ "$displayAuthor".')),
+        );
+      return;
+    }
+
+    String selectedReason = WardPostModerationService.reportReasons.first;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Báo cáo đánh giá vi phạm'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Chọn lý do báo cáo để ẩn ngay đánh giá này và gửi Quản trị viên kiểm tra, gỡ bỏ:',
+                style: TextStyle(fontSize: 13.5),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: selectedReason,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Lý do vi phạm',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                items: WardPostModerationService.reportReasons
+                    .map(
+                      (r) => DropdownMenuItem(
+                        value: r,
+                        child: Text(
+                          r,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setDialogState(() => selectedReason = v);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFC62828),
+              ),
+              child: const Text('Báo cáo & Ẩn'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed == true) {
+      final next = await WardPostModerationService.reportReview(
+        reviewId: rev.id,
+        placeId: widget.place.id,
+        placeName: widget.place.name,
+        reviewerName: rev.reviewerName,
+        reason: selectedReason,
+      );
+      if (!mounted) return;
+      setState(() => _moderationState = next);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Đã ẩn đánh giá và gửi báo cáo cho Quản trị viên xử lý trong 24h.',
+            ),
+          ),
+        );
+    }
+  }
+
   String _formatDate(DateTime? dt) {
     if (dt == null) return 'Vừa xong';
     final d = dt.day.toString().padLeft(2, '0');
@@ -1174,6 +1347,16 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final visibleReviews = widget.initialReviews
+        .where(
+          (rev) => WardPostModerationService.isReviewVisible(
+            reviewId: rev.id,
+            reviewerName: rev.reviewerName,
+            state: _moderationState,
+          ),
+        )
+        .toList(growable: false);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(18, 4, 18, bottomInset + 20),
       child: SingleChildScrollView(
@@ -1228,8 +1411,40 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
                 isDense: true,
               ),
             ),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Checkbox(
+                  value: _moderationState.acceptedTerms,
+                  visualDensity: VisualDensity.compact,
+                  onChanged: _toggleTerms,
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _toggleTerms(!_moderationState.acceptedTerms),
+                    child: const Text(
+                      'Tôi đồng ý tuân thủ Quy tắc cộng đồng (không đăng nội dung sai sự thật, xúc phạm, spam).',
+                      style: TextStyle(fontSize: 12.2, height: 1.35),
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _openUgcTerms,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text(
+                    'Xem quy tắc',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
             if (_error != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 _error!,
                 style: const TextStyle(
@@ -1239,7 +1454,7 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -1268,11 +1483,11 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
             const Divider(),
             const SizedBox(height: 8),
             Text(
-              'Đánh giá từ cộng đồng (${widget.initialReviews.length})',
+              'Đánh giá từ cộng đồng (${visibleReviews.length})',
               style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            if (widget.initialReviews.isEmpty)
+            if (visibleReviews.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
@@ -1281,11 +1496,11 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
                 ),
               )
             else
-              ...widget.initialReviews.take(15).map(
+              ...visibleReviews.take(15).map(
                     (rev) => Container(
                       width: double.infinity,
                       margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(11),
+                      padding: const EdgeInsets.fromLTRB(11, 8, 6, 10),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5F7FA),
                         borderRadius: BorderRadius.circular(12),
@@ -1313,12 +1528,72 @@ class _PlaceReviewsSheetState extends State<_PlaceReviewsSheet> {
                                   fontSize: 13,
                                 ),
                               ),
+                              PopupMenuButton<_ReviewMenuAction>(
+                                tooltip: 'Báo cáo hoặc ẩn đánh giá',
+                                icon: const Icon(
+                                  Icons.more_vert_rounded,
+                                  size: 18,
+                                  color: Colors.black54,
+                                ),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 30,
+                                  minHeight: 30,
+                                ),
+                                onSelected: (action) =>
+                                    _handleReviewAction(action, rev),
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(
+                                    value: _ReviewMenuAction.report,
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.flag_outlined,
+                                          size: 18,
+                                          color: Color(0xFFC62828),
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text('Báo cáo vi phạm'),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: _ReviewMenuAction.hide,
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.visibility_off_outlined,
+                                          size: 18,
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text('Ẩn đánh giá này'),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: _ReviewMenuAction.blockAuthor,
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.person_off_outlined,
+                                          size: 18,
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text('Chặn người đánh giá này'),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            rev.comment,
-                            style: const TextStyle(fontSize: 13.2, height: 1.35),
+                          const SizedBox(height: 2),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: Text(
+                              rev.comment,
+                              style: const TextStyle(fontSize: 13.2, height: 1.35),
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(

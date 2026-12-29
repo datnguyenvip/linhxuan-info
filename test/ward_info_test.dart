@@ -111,14 +111,16 @@ void main() {
   });
 
   group('Google Play policy compliance checks', () {
-    test('official government sources use valid gov.vn or chinhphu.vn domains', () {
-      expect(AppConfig.officialSources, isNotEmpty);
+    test('official government sources use valid gov.vn or chinhphu.vn domains and exclude broken domains', () {
+      expect(AppConfig.officialSources.length, 5);
       for (final source in AppConfig.officialSources) {
         expect(source.url, startsWith('https://'));
         expect(
           source.url.contains('.gov.vn') || source.url.contains('chinhphu.vn'),
           isTrue,
         );
+        expect(source.url.contains('catphcm.bocongan.gov.vn'), isFalse);
+        expect(source.url.contains('canhsatpccc.gov.vn'), isFalse);
       }
       expect(AppConfig.nonAffiliationFull, contains('KHÔNG đại diện'));
     });
@@ -134,7 +136,7 @@ void main() {
       );
     });
 
-    test('moderation service hides posts and blocks authors', () async {
+    test('moderation service hides posts, reviews, and blocks authors', () async {
       await WardPostModerationService.clearHiddenAndBlocked();
       const post1 = WardPost(
         id: 'p1',
@@ -160,6 +162,36 @@ void main() {
 
       state = await WardPostModerationService.blockAuthor(post1);
       expect(WardPostModerationService.isVisible(post2SameAuthor, state), isFalse);
+
+      expect(
+        WardPostModerationService.isReviewVisible(
+          reviewId: 'r1',
+          reviewerName: 'Trần Văn C',
+          state: state,
+        ),
+        isTrue,
+      );
+      state = await WardPostModerationService.hideReview('r1');
+      expect(
+        WardPostModerationService.isReviewVisible(
+          reviewId: 'r1',
+          reviewerName: 'Trần Văn C',
+          state: state,
+        ),
+        isFalse,
+      );
+      state = await WardPostModerationService.blockReviewer(
+        reviewId: 'r2',
+        reviewerName: 'Trần Văn C',
+      );
+      expect(
+        WardPostModerationService.isReviewVisible(
+          reviewId: 'r3',
+          reviewerName: 'Trần Văn C',
+          state: state,
+        ),
+        isFalse,
+      );
     });
 
     testWidgets('InformationScreen displays disclaimer and privacy policy items', (

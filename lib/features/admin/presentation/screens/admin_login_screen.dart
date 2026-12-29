@@ -92,11 +92,31 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Nhập mật khẩu để chỉnh sửa dữ liệu dùng chung của ứng dụng.',
+                      'Khu vực quản trị nội bộ dành riêng cho Nhà phát triển để kiểm duyệt nội dung cộng đồng.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.black54, height: 1.4),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF0F7FF),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFF1565C0).withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: const Text(
+                        'Người dùng sử dụng toàn bộ tính năng tra cứu bản đồ, 18 khu phố, 4.000+ địa điểm và bảng tin của ứng dụng mà KHÔNG cần tài khoản hay đăng nhập.\n(Developer moderation tool only — all user-facing app features are freely accessible without login.)',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.2,
+                          color: Color(0xFF1E3A5F),
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
                     TextField(
                       controller: _passwordController,
                       obscureText: _obscure,
